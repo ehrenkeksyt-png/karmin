@@ -13,7 +13,7 @@
 | Figuren „Chessnut“ | Alexis Luengas | Apache-2.0 |
 | Figuren „Minimal“ (kiwen-suwi) | neverRare | CC BY 4.0 |
 | Porträts „Notionists“ | Zoish, über DiceBear | CC0 |
-| Trainerstimmen, erzeugt mit Piper | Datensätze Thorsten-Voice und Kerstin | CC0 |
+| Trainerstimmen, künstlich erzeugt mit Supertonic 3 (`tools/build_stimmen.py`) | Supertone Inc. | OpenRAIL-M (Modell); das Modell selbst ist nicht Teil der App |
 | 3D-Bilder, selbst gerendert (`tools/render_scenes.py`) | Modell „Chess Set“ von Riley Queen und HDRI „Studio Small 09“, Poly Haven | CC0 |
 | Musik (`tools/build_music.py`) | eigens für Karmin erzeugt, keine fremden Aufnahmen | frei |
 | Symbole | Lucide | ISC |
