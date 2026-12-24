@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Karmin Schach</title>
+<meta name="claude:search" content="Karmin ist ein Schachtrainer auf Deutsch: Eröffnungen auswendig lernen, auch mit Schwarz, gegen 14 Trainer mit Elo spielen, die jeden Zug erklären, Taktikaufgaben lösen und eigene Partien analysieren. Rot-schwarzes oder rot-weißes Design. Ähnlich wie ein Schachportal mit Bots, Puzzles, Lektionen und Spielanalyse.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Karmin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#151110">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+html,body{margin:0;height:100%;background:#151110;color:#fbf3ea;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font:17px/1.5 Barlow,system-ui,sans-serif}
+canvas{display:block;outline:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(120deg,#0d0a09 0 54%,#dc2436 54.1%);text-align:center}
+#load img{width:128px;height:128px;border-radius:24px}
+h1{margin:0;font-size:44px;line-height:1.05}
+#track{width:min(320px,70vw);height:10px;border-radius:5px;background:#3a302d;overflow:hidden}
+#fill{height:100%;width:0;background:#fbf3ea;border-radius:5px}
+p{margin:0;max-width:34ch}
+#box{display:grid;justify-items:center;gap:18px;background:#151110;padding:32px 36px;border-radius:20px}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#sheet{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.66);touch-action:auto;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
+#sheet form{box-sizing:border-box;width:min(520px,100%);display:grid;gap:12px;background:#1f1917;color:#f7efe8;padding:20px;border-radius:16px}
+#sheet h2{margin:0;font-size:22px;line-height:1.2}
+#sheet p{max-width:none;color:#b9aaa1;font-size:16px}
+#sheet input,#sheet textarea{box-sizing:border-box;width:100%;font:18px/1.4 Barlow,system-ui,sans-serif;color:#f7efe8;background:#2b2320;border:2px solid #40342f;border-radius:10px;padding:12px;-webkit-user-select:text;user-select:text}
+#sheet input:focus,#sheet textarea:focus{outline:none;border-color:#dc2438}
+#sheet textarea{height:110px;resize:none}
+#sheet div{display:flex;flex-wrap:wrap;gap:10px}
+#sheet button{flex:1 1 130px;min-height:48px;font:600 17px Barlow,system-ui,sans-serif;color:#f7efe8;background:#2b2320;border:0;border-radius:10px;padding:0 14px}
+#sheet button.go{background:#dc2438;color:#fff}
+#again{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:16px;background:#151110;text-align:center}
+#again button{min-height:52px;padding:0 24px;font:600 18px Barlow,system-ui,sans-serif;color:#fff;background:#dc2438;border:0;border-radius:10px}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Dein Browser unterstützt kein Canvas.</canvas>
+<div id="load"><div id="box"><h1>Karmin Schach</h1><div id="track"><div id="fill"></div></div><p id="msg">Brett wird aufgebaut …</p></div></div>
+<script>
+{
+  // Stockfish läuft in einem eigenen Worker. Godot ruft ksf.post() und ksf.poll().
+  try {
+    const out = [], w = new Worker('stockfish.js');
+    w.onmessage = e => out.push(String(e.data));
+    w.onerror = e => console.warn('Stockfish:', e.message);
+    window.ksf = { post: s => { w.postMessage(s); }, poll: () => out.splice(0).join('\n') };
+  } catch (e) { console.warn(e); }
+}
+</script>
+<div id="safe"></div>
+<script>
+{
+  // Brücke für iPhone und iPad: Notch-Ränder, native Texteingabe, Datensicherung, Ton nach App-Wechsel.
+  const $ = (t, a = {}, ...k) => { const e = Object.assign(document.createElement(t), a); e.append(...k); return e; };
+  const answers = [];
+  const top_ = (() => { try { return window.top === window; } catch (e) { return false; } })();
+  const sheet = (title, text, kids) => {
+    document.getElementById('sheet')?.remove();
+    const s = $('div', { id: 'sheet' }), f = $('form', {}, $('h2', { textContent: title }));
+    if (text) f.append($('p', { textContent: text }));
+    f.append(...kids); s.append(f);
+    for (const n of ['keydown', 'keyup', 'keypress', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'mousemove', 'wheel', 'paste']) s.addEventListener(n, e => e.stopPropagation());
+    s.addEventListener('pointerdown', e => { if (e.target === s) close(); });
+    const close = () => { s.remove(); document.getElementById('canvas').focus(); };
+    document.body.append(s);
+    return { f, close };
+  };
+  window.kweb = {
+    // Vorlesen mit der deutschen Stimme des Geräts; leerer Text = sofort still
+    canSpeak: () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
+    speak: (t, pitch) => {
+      const sy = window.speechSynthesis;
+      if (!sy) return;
+      if (!t) { sy.cancel(); return; }
+      const u = new SpeechSynthesisUtterance(t), de = sy.getVoices().filter(v => /^de/i.test(v.lang));
+      u.lang = 'de-DE'; u.pitch = pitch || 1; u.rate = 1;
+      u.voice = de.find(v => /premium|enhanced|erweitert|siri/i.test(v.name + v.voiceURI)) || de.find(v => v.localService) || de[0] || null;
+      sy.speak(u);
+    },
+    dpr: () => window.devicePixelRatio || 1,
+    // Ränder in CSS-Pixeln: links, oben, rechts, unten
+    insets: () => { const c = getComputedStyle(document.getElementById('safe')); return ['Left', 'Top', 'Right', 'Bottom'].map(k => parseFloat(c['padding' + k]) || 0).join(' '); },
+    poll: () => answers.shift() || '',
+    ask: (title, value, multi, max) => {
+      const i = $(multi ? 'textarea' : 'input', { value, autocapitalize: 'off', autocomplete: 'off', spellcheck: false });
+      i.setAttribute('autocorrect', 'off');
+      if (!multi && max > 0) i.maxLength = max;
+      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Übernehmen' });
+      const s = sheet(title, '', [i, $('div', {}, no, ok)]);
+      no.onclick = s.close;
+      s.f.onsubmit = e => { e.preventDefault(); answers.push('t' + i.value); s.close(); };
+      i.focus();
+    },
+    backup: code => {
+      const info = $('p', { textContent: '' });
+      const save = $('button', { type: 'button', className: 'go', textContent: 'Als Datei sichern' }), copy = $('button', { type: 'button', textContent: 'Kopieren' });
+      const box = $('textarea', { placeholder: 'Sicherung hier einfügen' }), pick = $('button', { type: 'button', textContent: 'Datei wählen' }), load = $('button', { textContent: 'Wiederherstellen' });
+      const file = $('input', { type: 'file', accept: '.txt,text/plain', hidden: true }), no = $('button', { type: 'button', textContent: 'Schließen' });
+      const s = sheet('Fortschritt sichern', 'Safari kann Daten von Websites löschen, die du länger nicht öffnest. Sichere deinen Stand ab und zu, oder nimm ihn auf ein anderes Gerät mit.', [$('div', {}, save, copy), box, $('div', {}, pick, load), info, file, no]);
+      no.onclick = s.close;
+      save.onclick = async () => {
+        const f = new File([code], 'karmin-sicherung.txt', { type: 'text/plain' });
+        try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); info.textContent = 'Gesichert.'; return; } }
+        catch (e) { if (e.name === 'AbortError') return; }
+        const a = $('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); info.textContent = 'Datei geladen.';
+      };
+      copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(code); info.textContent = 'Kopiert.'; }
+        catch (e) { box.value = code; box.focus(); box.select(); info.textContent = document.execCommand('copy') ? 'Kopiert.' : 'Der Text ist markiert. Kopiere ihn von Hand.'; }
+      };
+      pick.onclick = () => file.click();
+      file.onchange = async () => { if (file.files[0]) { box.value = await file.files[0].text(); info.textContent = 'Datei gelesen. Tippe auf „Wiederherstellen“.'; } };
+      s.f.onsubmit = e => { e.preventDefault(); if (!box.value.trim()) { info.textContent = 'Füge zuerst eine Sicherung ein oder wähle eine Datei.'; return; } answers.push('b' + box.value.trim()); s.close(); };
+    },
+    // '' = nichts anzubieten, 'ios' = Anleitung zum Home-Bildschirm zeigen
+    install: () => !window.KARMIN_NATIVE && top_ && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches ? 'ios' : '',
+  };
+  for (const n of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+  // iOS hält den Ton nach Anrufen und App-Wechseln an; beim nächsten Tippen läuft er weiter.
+  const AC = window.AudioContext || window.webkitAudioContext, ctxs = [];
+  if (AC) {
+    window.AudioContext = class extends AC { constructor(...a) { super(...a); ctxs.push(this); } };
+    const wake = () => { for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); };
+    document.addEventListener('touchend', wake, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  }
+  // Nimmt iOS der Seite im Hintergrund den Grafikspeicher weg, hilft nur ein Neustart. Der Lernstand ist gespeichert.
+  document.getElementById('canvas').addEventListener('webglcontextlost', () => {
+    const b = $('button', { textContent: 'Weiter trainieren' }); b.onclick = () => location.reload();
+    document.body.append($('div', { id: 'again' }, $('p', { textContent: 'iOS hat Karmin im Hintergrund angehalten. Dein Fortschritt ist gespeichert.' }), b));
+  });
+  // iOS erlaubt das Vorlesen erst, nachdem es einmal direkt durch ein Tippen angestoßen wurde.
+  if ('speechSynthesis' in window) document.addEventListener('touchend', () => { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }, { once: true, capture: true });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  // Eigene Installation: Offline-Betrieb über den Service Worker (Dateien nur im Paket Karmin-iPhone-Web).
+  if ('ja' === 'ja' && !window.KARMIN_NATIVE && top_ && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e.message));
+}
+</script>
+<script src="index.js"></script>
+<script>
+{
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":11086944,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
+  // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
+  const real = window.fetch.bind(window), total = cfg.fileSizes;
+  window.fetch = async (u, o) => {
+    const s = String(u && u.url || u);
+    if (!/index\.wasm$/.test(s)) return real(u, o);
+    const r = await real(s.replace('index.wasm', 'engine.bin'), o);
+    if (!r.ok) return r;
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } });
+  };
+  if (!window.DecompressionStream) fail('Bitte aktualisiere dein Gerät. Karmin braucht Safari 16.4 oder neuer.');
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) fail('Dem Browser fehlt ' + missing.join(', '));
+  else if (window.DecompressionStream) new Engine(cfg).startGame({
+    onProgress: (c, t) => { if (t > 0) fill.style.width = Math.min(100, c / t * 100) + '%'; }
+  }).then(() => { document.getElementById('load').remove(); document.getElementById('canvas').focus(); }, e => fail(e.message || e));
+}
+</script>
+</body>
+</html>
+

@@ -1,0 +1,21 @@
+KARMIN AUF IPHONE UND IPAD
+==========================
+Dieser Ordner ist die fertige App für Safari (iOS/iPadOS 16.4 oder neuer).
+Er muss einmal auf einem beliebigen Webspace mit https liegen.
+
+1. Hochladen
+   Am einfachsten am Computer: app.netlify.com/drop öffnen und diesen Ordner
+   ins Fenster ziehen. Dann ein kostenloses Konto anlegen und die Seite übernehmen,
+   sonst wird sie nach kurzer Zeit gelöscht.
+   Jeder andere Webspace mit https geht genauso.
+2. Installieren
+   Die Adresse auf dem iPhone in Safari öffnen,
+   auf "Teilen" tippen, dann "Zum Home-Bildschirm".
+3. Starten
+   Karmin öffnet sich im Vollbild und läuft danach auch ohne Internet.
+
+Deinen Lernstand sicherst du in der App unter
+Mehr > Einstellungen > "Fortschritt sichern oder laden".
+So nimmst du ihn auch auf ein anderes Gerät mit.
+
+Nicht enthalten: Ranked gegen andere Menschen. Dafür braucht es einen Spielserver.
