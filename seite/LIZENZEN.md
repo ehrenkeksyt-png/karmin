@@ -14,6 +14,8 @@
 | Figuren „Minimal“ (kiwen-suwi) | neverRare | CC BY 4.0 |
 | Porträts „Notionists“ | Zoish, über DiceBear | CC0 |
 | Trainerstimmen, erzeugt mit Piper | Datensätze Thorsten-Voice und Kerstin | CC0 |
+| 3D-Bilder, selbst gerendert (`tools/render_scenes.py`) | Modell „Chess Set“ von Riley Queen und HDRI „Studio Small 09“, Poly Haven | CC0 |
+| Musik (`tools/build_music.py`) | eigens für Karmin erzeugt, keine fremden Aufnahmen | frei |
 | Symbole | Lucide | ISC |
 | Schrift Barlow | The Barlow Project Authors | OFL-1.1 |
 

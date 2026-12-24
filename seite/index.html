@@ -75,13 +75,19 @@ p{margin:0;max-width:34ch}
   window.kweb = {
     // Vorlesen mit der deutschen Stimme des Geräts; leerer Text = sofort still
     canSpeak: () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
-    speak: (t, pitch) => {
+    speaking: () => speechSynthesis.speaking || speechSynthesis.pending,
+    base: () => new URL('.', document.baseURI).href,
+    speak: (t, pitch, female) => {
       const sy = window.speechSynthesis;
       if (!sy) return;
       if (!t) { sy.cancel(); return; }
       const u = new SpeechSynthesisUtterance(t), de = sy.getVoices().filter(v => /^de/i.test(v.lang));
-      u.lang = 'de-DE'; u.pitch = pitch || 1; u.rate = 1;
-      u.voice = de.find(v => /premium|enhanced|erweitert|siri/i.test(v.name + v.voiceURI)) || de.find(v => v.localService) || de[0] || null;
+      const rx = female ? /anna|petra|helena|katja|hedda|vicki|marlene|female|weiblich/i : /martin|markus|yannick|viktor|conrad|stefan|hans|killian|\bmale|männlich/i;
+      const own = de.filter(v => rx.test(v.name + v.voiceURI));
+      u.lang = 'de-DE'; u.rate = 1; u.pitch = pitch || 1;
+      if (!own.length && !female && de.length) u.pitch *= .8;   // keine Männerstimme auf dem Gerät: tiefer sprechen
+      const l = own.length ? own : de;
+      u.voice = l.find(v => /premium|enhanced|erweitert|siri/i.test(v.name + v.voiceURI)) || l.find(v => v.localService) || l[0] || null;
       sy.speak(u);
     },
     dpr: () => window.devicePixelRatio || 1,
@@ -119,6 +125,18 @@ p{margin:0;max-width:34ch}
       file.onchange = async () => { if (file.files[0]) { box.value = await file.files[0].text(); info.textContent = 'Datei gelesen. Tippe auf „Wiederherstellen“.'; } };
       s.f.onsubmit = e => { e.preventDefault(); if (!box.value.trim()) { info.textContent = 'Füge zuerst eine Sicherung ein oder wähle eine Datei.'; return; } answers.push('b' + box.value.trim()); s.close(); };
     },
+    // Anmeldung: echtes Formular, damit iPhone-Schlüsselbund und Passwortmanager funktionieren. mail gesetzt = Konto löschen
+    login: (title, create, mail) => {
+      const m = $('input', { type: 'email', placeholder: 'E-Mail', autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '', readOnly: !!mail });
+      const p = $('input', { type: 'password', placeholder: create ? 'Passwort, mindestens 6 Zeichen' : 'Passwort', autocomplete: create ? 'new-password' : 'current-password', required: true, minLength: create ? 6 : 1 });
+      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: mail ? 'Endgültig löschen' : title }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
+      const s = sheet(title, mail ? 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.' : '', [m, p, $('div', {}, no, ok), ...(create || mail ? [] : [$('div', {}, fg)])]);
+      const send = how => { answers.push('k' + JSON.stringify({ how, mail: m.value.trim(), pw: how === 'reset' ? '' : p.value })); p.value = ''; s.close(); };
+      no.onclick = s.close;
+      fg.onclick = () => { if (m.reportValidity()) send('reset'); };
+      s.f.onsubmit = e => { e.preventDefault(); send(mail ? 'del' : create ? 'neu' : 'in'); };
+      (mail ? p : m).focus();
+    },
     // '' = nichts anzubieten, 'ios' = Anleitung zum Home-Bildschirm zeigen
     install: () => !window.KARMIN_NATIVE && top_ && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches ? 'ios' : '',
   };
@@ -126,6 +144,9 @@ p{margin:0;max-width:34ch}
   // iOS hält den Ton nach Anrufen und App-Wechseln an; beim nächsten Tippen läuft er weiter.
   const AC = window.AudioContext || window.webkitAudioContext, ctxs = [];
   if (AC) {
+    // Lange Klänge sind die Musik: ohne Lücke wiederholen
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.duration > 60) this.loop = true; return start.apply(this, a); };
     window.AudioContext = class extends AC { constructor(...a) { super(...a); ctxs.push(this); } };
     const wake = () => { for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); };
     document.addEventListener('touchend', wake, true);
@@ -146,7 +167,7 @@ p{margin:0;max-width:34ch}
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":11086944,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13876852,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
   // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
   const real = window.fetch.bind(window), total = cfg.fileSizes;
