@@ -17,7 +17,7 @@ _b = lambda c: 'Ah' if c in 'aA' else c.upper()
 
 def sprech(t):
     """Schreibweise, die die Stimme richtig ausspricht: „Springer schlägt f 3“ -> „Springer schlägt F drei“"""
-    t = t.replace(' – ', ', ').replace('–', ', ').replace('+', ' plus ').replace('%', ' Prozent').replace('/', ' ')
+    t = re.sub(r'([a-h] ?[1-8])/(?=[a-h] ?[1-8])', r'\1 und ', t).replace(' – ', ', ').replace('–', ', ').replace('+', ' plus ').replace('%', ' Prozent').replace('/', ' ')
     if re.fullmatch(r'[a-hA-H] [1-8][.:!?]?', t): t = 'Bauer ' + t
     t = re.sub(r'\b([a-hA-H]) schlägt (?=[a-h] [1-8])', lambda m: 'Bauer ' + _b(m[1]) + ' schlägt ', t)
     t = re.sub(r'\b([a-hA-H]) ?([1-8])\b(?!\d)', lambda m: _b(m[1]) + ' ' + Z[int(m[2])], t)
@@ -26,6 +26,21 @@ def sprech(t):
     t = re.sub(r'\b(\d+)\. (?=Zug|Reihe)', lambda m: num2words(int(m[1]), lang='de', to='ordinal') + 'n ', t)
     t = re.sub(r'\d+', lambda m: num2words(int(m[0]), lang='de'), t)
     return re.sub(r'\s+', ' ', t).strip()
+
+# Lautschrift für Namen und Fremdwörter
+LAUT = [('Najdorf', 'Naidorf'), ('Karmin-Cup', 'Karmin-Kapp'), (r'\bCup', 'Kapp'), ('Caro-Kann', 'Karo-Kann'), ('Nimzoindisch', 'Nimzo-Indisch'), ('Bogoindisch', 'Bogo-Indisch'),
+        ('Réti', 'Reti'), ('Pirc', 'Pirz'), ('Byrne', 'Börn'), ('Blackmar', 'Bläckmar'), ('Grand Prix', 'Grong Prie'), ('Grand-Prix', 'Grong-Prie'), ('Isouard', 'Isuar'), ('Maróczy', 'Marozi'),
+        ('Morphy', 'Morfi'), ('Smith', 'Smiss'), ('Evans', 'Ewens'), ('New York', 'Nju Jork'), ('Jobava', 'Dschobawa'), ('Attack', 'Ättäck'), (r'\bShort', 'Schort'), (r'\bMatch', 'Mätsch'), (r'\bWow', 'Wau'),
+        ('Fianchetto', 'Fianketto'), ('fianchett', 'fiankett'), (r'\bColle', 'Kolle'), ('Vierspringer', 'Vier-Springer'), ('endspiel', '-Endspiel'), ('Aljechin', 'Alljechin'), (' & ', ' und ')]
+def laut(t):
+    for a, b in LAUT: t = re.sub(a, b, t)
+    t = re.sub(r'([A-H]h? (?:eins|zwei|drei|vier|fünf|sechs|sieben|acht))-(?=[A-H])', r'\1, ', t)
+    return re.sub(r'\b(schlägt|[Nn]immt) G (?=zwei|drei|vier|fünf|sechs|sieben|acht|eins)', r'\1 Geh ', t)   # „schlägt G“ verhaspelt sich
+
+def dauer(t):
+    """Erwartete Dauer in Sekunden bei Tempo 1: Verhaspler fallen durch Überlänge auf"""
+    n = len(re.findall(r'[aeiouyäöü]+', t.lower())) + .9 * len(re.findall(r'\b[A-H]\b', t))
+    return .28 + .19 * n + .28 * len(re.findall(r'[,;:.!?]\s', t))
 
 def norm(t):
     t = sprech(t).lower().replace('ß', 'ss')
@@ -67,7 +82,7 @@ if __name__ == '__main__':
         a, b, m, v = CAST[w]; s = style(a, b, m)
         pre = np.r_[to16(syn('Guten Tag, wir spielen heute zusammen eine Partie Schach.', s, v)), np.zeros(6400, 'f4')]
         def sag(t):
-            say = sprech(t.replace('…', '').strip())
+            say = laut(sprech(t.replace('…', '').strip()))
             return say[:-1] + '.' if say.endswith(':') and len(say) < 26 else say
         def save(f, t, x, q, n, h):
             rms = np.sqrt((x[np.abs(x) > .01] ** 2).mean()); x = np.clip(x * min(.15 / rms, .95 / np.abs(x).max()), -1, 1)
@@ -77,9 +92,25 @@ if __name__ == '__main__':
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(R), '-ac', '1', '-i', '-', '-ar', '24000', *enc, tmp], input=x.astype('f4').tobytes(), check=True)
             os.replace(tmp, f)
             log.write(f'{w}|{os.path.basename(f)}|{q:.2f}|{n}|{len(x) / R:.1f}|{t}|{h}\n'); log.flush()
-        J = [x for x in jobs(w)[part::parts] if not os.path.exists(x[0])]
+        # NUR=liste: „trainer|kennung“ je Zeile gezielt neu aufnehmen, mit mehreren Schreibweisen
+        nur = set(open(os.environ['NUR'], encoding='utf8').read().split()) if 'NUR' in os.environ else None
+        J = [x for x in jobs(w) if w + '|' + os.path.basename(x[0])[:-4] in nur][part::parts] if nur else [x for x in jobs(w)[part::parts] if not os.path.exists(x[0])]
+        def gut(t, x):
+            o = asr.recognize(np.r_[pre, to16(x), np.zeros(3200, 'f4')], sample_rate=16000)
+            o = re.sub(r'^.*?(partie|party) ?sch\w*\W*', '', o, count=1, flags=re.I | re.S)
+            q = max(difflib.SequenceMatcher(None, norm(z), norm(o), autojunk=False).ratio() for z in (t, laut(sprech(t))))
+            e = dauer(sag(t)) / v
+            return q, q - max(0, len(x) / R / e - 1.3) - max(0, .6 - len(x) / R / e), o
         if J: os.makedirs(os.path.dirname(J[0][0]), exist_ok=True)
         while J:
+            if nur:
+                f, t = J.pop(0); best = None; say = sag(t)
+                V = [say, say, re.sub(r'\bG (?=[a-zü]{3,6}\b)', 'Geh ', say), re.sub(r'\b(Dame|Turm|Springer|Läufer|König) (?=[A-H]h? )', r'\1, ', say), re.sub(r'\bH (?=[a-zü]{3,6}\b)', 'Hah ', say), say, say]
+                for k, y in enumerate(V):
+                    x = syn(y, s, v * (1, .97, 1, 1, 1, .92, 1.04)[k]); q, g, o = gut(t, x)
+                    if best is None or g > best[0]: best = (g, x, k + 1, o, q)
+                    if g >= .97: break
+                save(f, t, best[1], best[0], best[2], best[3]); continue
             G, sec = [], 0
             while J and len(G) < 10 and sec < 22:   # mehrere Sätze sprechen und zusammen gegenhören
                 f, t = J.pop(0); x = syn(sag(t), s, v); G.append([f, t, x]); sec += len(x) / R + .5
@@ -92,7 +123,7 @@ if __name__ == '__main__':
             for f, t, x in G:
                 n = len(norm(t)); q = (hit[at:at + n].sum() - extra[at:at + n].sum()) / max(1, n); at += n
                 ok = .93 if n > 12 else .99
-                if q >= ok: save(f, t, x, q, 1, ''); continue
+                if q >= ok and len(x) / R < 1.45 * dauer(sag(t)) / v: save(f, t, x, q, 1, ''); continue
                 best = None
                 for k in range(4):   # auffällig: einzeln prüfen und notfalls neu sprechen
                     if k: x = syn(sag(t), s, v * (1, 1, .94, .9)[k])

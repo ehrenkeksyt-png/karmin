@@ -1,9 +1,7 @@
-# Nimmt die Sätze der 14 Trainer auf (Supertonic 3) und legt sie unter seite/stimmen ab. Nur von Hand oder bei neuen Sätzen.
+# Nimmt die Sätze der 14 Trainer auf (Supertonic 3) und legt sie unter seite/stimmen ab. Nur von Hand starten (Actions). Vorhandene Aufnahmen bleiben.
 name: Trainerstimmen aufnehmen
 on:
   workflow_dispatch:
-  push:
-    paths: ['stimmen-bau/**']
 permissions:
   contents: write
 concurrency: stimmen

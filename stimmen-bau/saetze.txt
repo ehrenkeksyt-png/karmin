@@ -4245,7 +4245,6 @@ e566f8d98a|s|Steht sie sicher?
 2820dcf786|s|Die Dame greift gleichzeitig den Bauern und den König an.
 08d84a36b5|s|Schau dir den Springer genau an:
 55d318ef13|s|Schlägt zurück und stellt das Materialgleichgewicht wieder her.
-f947e06fc9|s|Die Dame greift gleichzeitig den Bauern und den Bauern an.
 4e816142c7|s|Der Bauer ist dort gedeckt, du verlierst den Springer.
 f870653ade|s|Dein Gegner hat 2 Bauern mehr.
 a1ce149244|s|Die Dame nimmt jetzt die Dame ins Visier.
@@ -4279,7 +4278,6 @@ e2d29c09f7|s|Du hast einen Springer und einen Bauern mehr.
 3b7788173f|s|Dein Gegner hat einen Springer und einen Bauern mehr.
 1652023ec7|s|Der König muss weichen, dahinter steht der Turm.
 52c9a2a4ef|s|Die Dame greift gleichzeitig den Bauern, den König und den Bauern an.
-55f23995a2|s|Der Turm greift gleichzeitig den Bauern und den Bauern an.
 671e36ce5e|s|Stell einen Turm auf die offene h-Linie.
 5d471a3f54|s|Kümmert sich um die Dame, die vorher in Gefahr war.
 3085ec7565|s|Der Turm greift gleichzeitig den Springer und den Bauern an.
@@ -4391,7 +4389,6 @@ e879a32e8c|s|Der Turm greift gleichzeitig den Bauern und den Turm an.
 e77e257945|s|Dein Gegner hat einen Läufer, einen Springer und einen Bauern mehr.
 24c6341ccc|s|Du hast einen Läufer, einen Springer und einen Bauern mehr.
 895365891c|s|Der Läufer greift gleichzeitig den König und die Dame an.
-bc90e81b5d|s|Der Springer greift gleichzeitig den Bauern und den Bauern an.
 3f44586733|s|Der Springer greift gleichzeitig den König und die Dame an.
 67966d023a|s|Der Springer greift gleichzeitig den Turm und den König an.
 079bb4ff88|s|Besetzt die offene a-Linie.
@@ -4417,7 +4414,6 @@ e299cfbd0a|s|Der Springer ist dort gedeckt, du verlierst den Turm.
 659bdd029e|s|Die Dame greift gleichzeitig den König, den Bauern und den Turm an.
 467ba0b5b3|s|Fesselt den Turm an die Dame.
 e3e1251fed|s|Die Dame greift gleichzeitig den Springer, den Bauern und den Turm an.
-d53720063b|s|Der Läufer greift gleichzeitig den Bauern und den Bauern an.
 652a214a44|s|Der Läufer greift gleichzeitig den Springer und den Bauern an.
 c68be599f5|s|Die Dame muss weichen, dahinter steht der Turm.
 c90e1ed9d9|s|Die g-Linie ist offen.
@@ -4434,7 +4430,6 @@ e9d568cef7|s|Der Läufer nimmt jetzt die Dame ins Visier.
 08491cfb06|s|Die Dame nimmt jetzt den Turm ins Visier.
 001431416c|s|Die Dame greift gleichzeitig den König, den Läufer und den Bauern an.
 ce0d536713|s|Diese Figur hat 16 brauchbare Felder.
-a24fc49597|s|Der Springer greift gleichzeitig den Turm und den Turm an.
 be5b6bd08b|s|Der Turm greift gleichzeitig den Springer und die Dame an.
 cdf2050c2b|s|Die Dame greift gleichzeitig den Läufer, den König und den Bauern an.
 6c14a9cf08|s|Der Turm greift gleichzeitig den König und den Läufer an.
@@ -4464,15 +4459,12 @@ f9130062ab|s|B 1.
 27b99d53c9|s|Der Läufer greift gleichzeitig den König und den Bauern an.
 16b94a628f|s|Die Dame greift gleichzeitig den Bauern, den Läufer und den König an.
 1fd6af1dcf|s|F 1.
-eeff9576f8|s|Der Bauer greift gleichzeitig den Bauern und den Bauern an.
 aa316ab207|s|Der Läufer greift gleichzeitig den Bauern, den König und den Turm an.
 d66b2770ec|s|Die Dame greift gleichzeitig den Bauern, den Läufer und den Bauern an.
 50a4e5d493|s|Der Läufer greift gleichzeitig den Läufer und den Bauern an.
 411a345ded|s|Der Springer greift gleichzeitig den Turm und die Dame an.
 a9ec9dd771|s|Die Dame greift gleichzeitig den König und den Läufer an.
-0ecb1fdcae|s|Der König greift gleichzeitig den Bauern und den Bauern an.
 52da4ba664|s|Die Dame greift gleichzeitig den König, den Bauern und den Springer an.
-62efb09e12|s|Die Dame greift gleichzeitig den König, den Bauern und den Bauern an.
 5dd022d380|s|Der Bauer greift gleichzeitig den Bauern und den Springer an.
 2a24ccf072|s|Der Bauer greift gleichzeitig den Turm und den Läufer an.
 8a87018cfc|s|Du hast 4 Bauern mehr.
@@ -4481,10 +4473,8 @@ cc0e0b51da|s|Die Dame greift gleichzeitig den Bauern, den Bauern und den Turm an
 b8b3674f96|s|Der Bauer greift gleichzeitig den Turm und den Bauern an.
 966104512e|s|F schlägt e 1.
 11d9556f69|s|Der Gegner antwortet stark mit kurze Rochade+: Abzug:
-44737eb35a|s|Die Dame greift gleichzeitig den Bauern, den Läufer, den Bauern und den Bauern an.
 f31d3907c7|s|Der Turm greift gleichzeitig den Läufer und den König an.
 5c8c0adef3|s|Du hast ein erzwungenes Matt in 2.
-92547449e9|s|Die Dame greift gleichzeitig den Bauern, den Bauern, den Bauern und den Bauern an.
 5827d4f32b|s|Du hast einen Turm und 3 Bauern mehr.
 ff6ac21abd|s|Dein Gegner hat einen Turm und 3 Bauern mehr.
 fc2e78f014|s|Der Läufer greift gleichzeitig den Bauern und den Läufer an.
@@ -4506,7 +4496,6 @@ d7ae7b5e65|s|Außerdem: Der Springer steht wie auf einem Vorposten: gedeckt und 
 a8bfbc1667|s|Der Springer greift gleichzeitig den König, den Turm und den Bauern an.
 3dbc4afaf7|s|Der Springer greift gleichzeitig den Bauern, den Turm, den Bauern und den Läufer an.
 c442eec56c|s|Der Turm greift gleichzeitig den Läufer und den Bauern an.
-ed955945d4|s|Die Dame greift gleichzeitig den Bauern, den Bauern und den Bauern an.
 628e0170bd|s|Der Turm greift gleichzeitig den Bauern, die Dame und den Turm an.
 1569db7752|s|Der Läufer greift gleichzeitig die Dame und den Bauern an.
 95dfb18d6f|s|Die Dame greift gleichzeitig den Springer und den Springer an.
@@ -4519,3 +4508,64 @@ d62228d661|s|Dein Gegner hat eine Dame, einen Läufer und einen Springer mehr.
 dba3b0813c|s|Du hast einen Turm, einen Springer und 2 Bauern mehr.
 6db970458b|s|Du hast 2 Springer und einen Bauern mehr.
 66f0b0d9a2|s|Dein Gegner hat 2 Springer und einen Bauern mehr.
+ca171970ec|s|Danach verlierst du einen Bauern.
+009a040e95|s|Das würde dich einen Bauern kosten.
+65ab563935|s|Er will einen Bauern gewinnen.
+aaeb152fa7|s|Danach verlierst du die Qualität.
+be8b8f05a0|s|Das würde dich die Qualität kosten.
+5413264ed9|s|Er will die Qualität gewinnen.
+14831ba547|s|Danach verlierst du eine Leichtfigur.
+43ee5975d5|s|Das würde dich eine Leichtfigur kosten.
+d9b6f0f5e6|s|Er will eine Leichtfigur gewinnen.
+3e15da1eb3|s|Danach verlierst du eine Leichtfigur und einen Bauern.
+ba91c5e896|s|Das würde dich eine Leichtfigur und einen Bauern kosten.
+9285085383|s|Er will eine Leichtfigur und einen Bauern gewinnen.
+90fb267a2d|s|Danach verlierst du einen Turm.
+da5b17defb|s|Das würde dich einen Turm kosten.
+c59901a03e|s|Er will einen Turm gewinnen.
+31cba81a82|s|Danach verlierst du zwei Leichtfiguren.
+3f674bad3d|s|Das würde dich zwei Leichtfiguren kosten.
+b585631770|s|Er will zwei Leichtfiguren gewinnen.
+19a1d69e14|s|Danach verlierst du viel Material.
+1fe8ebd7c0|s|Das würde dich viel Material kosten.
+d800dc4b4c|s|Er will viel Material gewinnen.
+2093de057f|s|Danach verlierst du die Dame.
+3ed02bd2b7|s|Das würde dich die Dame kosten.
+eee899529a|s|Er will die Dame gewinnen.
+7c75989685|s|Du hast mehr Material.
+e30a0d1bb6|s|Dein Gegner hat mehr Material.
+7ac5ba202b|s|Richtig ist:
+06c5bd1a62|s|Es droht:
+78433327c1|s|Welcher Gedanke steckt hinter diesem Zug?
+405380ef96|s|Konkret könnte das so aussehen:
+88ea4d1338|s|Du hast ein erzwungenes Matt.
+94b90cac85|s|Hier gibt es einen möglichen Vorposten.
+03c197680c|s|Gute Vorposten für dich habe ich markiert.
+20bb3b1045|s|So viele Meisterzüge hast du auf Anhieb gefunden.
+8aa19cda51|s|Das ist dein Ergebnis.
+89d280c790|s|Das üben wir noch einmal.
+067daa35bd|s|Sehen wir uns deine Genauigkeit an.
+76342b10f0|s|Das wiederholen wir in ein paar Tagen.
+1a15fa79fb|s|Ein Schlüsselmoment.
+edead73884|s|Heute üben wir eine Eröffnung.
+6baa62ac2a|s|Die Einheit ist geschafft.
+1bcf99da2e|s|Der König greift gleichzeitig den Bauern und den Springer an.
+d7a23bf814|s|Der Springer greift gleichzeitig den Bauern, den König und den Turm an.
+27a601fabf|s|Der Turm greift gleichzeitig den Bauern und den Läufer an.
+b536bba873|s|G schlägt f 1.
+eaba7d00cb|s|Der Bauer greift gleichzeitig die Dame und den Turm an.
+32369ed8af|s|Du hast eine Dame, einen Turm und einen Springer mehr.
+499fa54074|s|Dein Gegner hat einen Läufer und 3 Bauern mehr.
+fc8bebb2b7|s|Dein Gegner hat eine Dame, einen Turm und einen Springer mehr.
+d3f21e7674|s|Du hast einen Läufer und 3 Bauern mehr.
+c82e6ec510|s|Du hast eine Dame und 3 Bauern mehr.
+3958adbd22|s|Dein Gegner hat eine Dame und 3 Bauern mehr.
+9a89aa58db|s|Dein Gegner hat einen Turm, einen Läufer und 2 Bauern mehr.
+c04f0a19f9|s|Der Turm greift gleichzeitig die Dame und den König an.
+8382583670|s|Du hast einen Turm, einen Läufer und 2 Bauern mehr.
+56f67e20a9|s|Der Bauer greift mehrere Figuren gleichzeitig an.
+987ecb604a|s|Der Springer greift mehrere Figuren gleichzeitig an.
+8e9ec31c73|s|Der Läufer greift mehrere Figuren gleichzeitig an.
+c6c8093d3e|s|Der Turm greift mehrere Figuren gleichzeitig an.
+c3d634d42a|s|Die Dame greift mehrere Figuren gleichzeitig an.
+889814feba|s|Der König greift mehrere Figuren gleichzeitig an.
