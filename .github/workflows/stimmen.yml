@@ -1,0 +1,64 @@
+# Nimmt die Sätze der 14 Trainer auf (Supertonic 3) und legt sie unter seite/stimmen ab. Nur von Hand oder bei neuen Sätzen.
+name: Trainerstimmen aufnehmen
+on:
+  workflow_dispatch:
+  push:
+    paths: ['stimmen-bau/**']
+permissions:
+  contents: write
+concurrency: stimmen
+env:
+  PIP: supertonic==1.3.1 onnx-asr num2words huggingface_hub
+jobs:
+  modell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/cache@v4
+        id: c
+        with: { path: "~/.cache", key: modell-1 }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          pip install -q $PIP
+          python -c "from supertonic import TTS; TTS(auto_download=True); import onnx_asr; onnx_asr.load_model('nemo-parakeet-tdt-0.6b-v3', quantization='int8')"
+  aufnahme:
+    needs: modell
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        wer: [jonas, mia, emre, ben, olga, lotte, amira, viktor, carla, kofi, ingrid, raj, natascha, maximilian]
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "stimmen-bau\nseite/stimmen/${{ matrix.wer }}" }
+      - uses: actions/cache/restore@v4
+        with: { path: "~/.cache", key: modell-1 }
+      - run: |
+          pip install -q $PIP; which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          mkdir -p out; [ -d seite/stimmen/${{ matrix.wer }} ] && cp -r seite/stimmen/${{ matrix.wer }} out/ || true
+          for i in 0 1 2 3; do (python stimmen-bau/build_stimmen.py stimmen-bau/saetze.txt out $i 4 s ${{ matrix.wer }} && python stimmen-bau/build_stimmen.py stimmen-bau/saetze.txt out $i 4 e ${{ matrix.wer }}) & done; wait
+          rm -f out/${{ matrix.wer }}/*.tmp.mp3; ls out/${{ matrix.wer }} | wc -l
+          cat out/pruefung_*.txt | awk -F'|' '{n++;s+=$5;q+=$3;if($3<.9)b++} END{print "PRUEFUNG",n,"Sätze",s,"s, Güte",q/n,"unter .9:",b}'
+          awk -F'|' '$3<.85' out/pruefung_*.txt | head -60
+          cat out/pruefung_*.txt > out/pruefung_${{ matrix.wer }}.log; rm -f out/pruefung_*.txt
+          tar cf ${{ matrix.wer }}.tar -C out .
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "stimme-${{ matrix.wer }}", path: "${{ matrix.wer }}.tar", retention-days: 5, compression-level: 0 }
+  ablegen:
+    needs: aufnahme
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "stimme-*", merge-multiple: true, path: teile }
+      - run: |
+          mkdir -p seite/stimmen; for t in teile/*.tar; do tar xf $t -C seite/stimmen; done; mkdir -p stimmen-bau/pruefung; mv seite/stimmen/*.log stimmen-bau/pruefung/ || true
+          rm -rf teile; du -sh seite/stimmen; for d in seite/stimmen/*/; do echo "ANZAHL $d $(ls $d | wc -l)"; done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in seite/stimmen/*/; do git add "$d"; git commit -qm "Stimme $(basename $d)" || true; done
+          git add -A; git commit -qm "Prüfwerte der Aufnahmen" || true
+          for n in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done; git status -sb | head -2
