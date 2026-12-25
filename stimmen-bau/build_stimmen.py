@@ -31,7 +31,12 @@ def sprech(t):
 LAUT = [('Najdorf', 'Naidorf'), ('Karmin-Cup', 'Karmin-Kapp'), (r'\bCup', 'Kapp'), ('Caro-Kann', 'Karo-Kann'), ('Nimzoindisch', 'Nimzo-Indisch'), ('Bogoindisch', 'Bogo-Indisch'),
         ('Réti', 'Reti'), ('Pirc', 'Pirz'), ('Byrne', 'Börn'), ('Blackmar', 'Bläckmar'), ('Grand Prix', 'Grong Prie'), ('Grand-Prix', 'Grong-Prie'), ('Isouard', 'Isuar'), ('Maróczy', 'Marozi'),
         ('Morphy', 'Morfi'), ('Smith', 'Smiss'), ('Evans', 'Ewens'), ('New York', 'Nju Jork'), ('Jobava', 'Dschobawa'), ('Attack', 'Ättäck'), (r'\bShort', 'Schort'), (r'\bMatch', 'Mätsch'), (r'\bWow', 'Wau'),
-        ('Fianchetto', 'Fianketto'), ('fianchett', 'fiankett'), (r'\bColle', 'Kolle'), ('Vierspringer', 'Vier-Springer'), ('endspiel', '-Endspiel'), ('Aljechin', 'Alljechin'), (' & ', ' und ')]
+        ('Fianchetto', 'Fianketto'), ('fianchett', 'fiankett'), (r'\bColle', 'Kolle'), ('Vierspringer', 'Vier-Springer'), ('endspiel', '-Endspiel'), ('Aljechin', 'Alljechin'), (' & ', ' und '),
+        # mit einem Laut-Erkenner ausgemessen: diese Schreibweisen klingen bei allen Stimmen richtiger als das Original
+        ('yramid', 'üramid'), ('Karmin', 'Karrmien'), ('Revanche', 'Rehwansche'), (r'\b[Cc]hance', 'Schangse'), (r'\bC-', 'Zeh-'), (r'\bF-', 'Eff-'), (r'\bAh-', 'A-'), ('PGN', 'Peh Geh Enn'), ('FEN', 'Fenn'),
+        ('Repertoirezug', 'Repertoarzug'), ('Repertoire', 'Reperto-ahr'), ('Pointe', 'Po-engte'), ('Taimanow', 'Taimanoff'), ('Panow', 'Panoff'), ('Kasparow', 'Kaspahroff'), ('Trompowsky', 'Trommpoffski'),
+        ('Botwinnik', 'Bott-Winnick'), ('Tartakower', 'Tartakohwer'), ('Winawer', 'Winahwer'), ('Scheveninger', 'Schehweninger'), ('Marshall', 'Marschal'), (r'\bBird', 'Bört'), ('Engine', 'Ändschin'),
+        ('ymmetri', 'ümetri'), ('ystem', 'üstem'), ('irgendwann', 'irgend-wann'), ('hierher', 'hier-her'), ('Igel-Stil', 'Igel-Stiel'), ('Zentrumshebel', 'Zentrums-Hebel'), ('odern', 'odärn'), ('enial', 'enjahl')]
 def laut(t):
     for a, b in LAUT: t = re.sub(a, b, t)
     t = re.sub(r'([A-H]h? (?:eins|zwei|drei|vier|fünf|sechs|sieben|acht))-(?=[A-H])', r'\1, ', t)

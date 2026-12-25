@@ -32,6 +32,8 @@ p{margin:0;max-width:34ch}
 #sheet p{max-width:none;color:#b9aaa1;font-size:16px}
 #sheet input,#sheet textarea{box-sizing:border-box;width:100%;font:18px/1.4 Barlow,system-ui,sans-serif;color:#f7efe8;background:#2b2320;border:2px solid #40342f;border-radius:10px;padding:12px;-webkit-user-select:text;user-select:text}
 #sheet input:focus,#sheet textarea:focus{outline:none;border-color:#dc2438}
+#sheet p.err{color:#fff;background:#8d1626;border-radius:10px;padding:10px 12px;margin:0}#sheet [hidden]{display:none}
+#neu{position:fixed;z-index:8;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));margin:auto;max-width:460px;min-height:50px;font:600 17px Barlow,system-ui,sans-serif;color:#fff;background:#dc2438;border:0;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #sheet textarea{height:110px;resize:none}
 #sheet div{display:flex;flex-wrap:wrap;gap:10px}
 #sheet button{flex:1 1 130px;min-height:48px;font:600 17px Barlow,system-ui,sans-serif;color:#f7efe8;background:#2b2320;border:0;border-radius:10px;padding:0 14px}
@@ -126,17 +128,31 @@ p{margin:0;max-width:34ch}
       file.onchange = async () => { if (file.files[0]) { box.value = await file.files[0].text(); info.textContent = 'Datei gelesen. Tippe auf „Wiederherstellen“.'; } };
       s.f.onsubmit = e => { e.preventDefault(); if (!box.value.trim()) { info.textContent = 'Füge zuerst eine Sicherung ein oder wähle eine Datei.'; return; } answers.push('b' + box.value.trim()); s.close(); };
     },
-    // Anmeldung: echtes Formular, damit iPhone-Schlüsselbund und Passwortmanager funktionieren. mail gesetzt = Konto löschen
-    login: (title, create, mail) => {
-      const m = $('input', { type: 'email', placeholder: 'E-Mail', autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '', readOnly: !!mail });
-      const p = $('input', { type: 'password', placeholder: create ? 'Passwort, mindestens 6 Zeichen' : 'Passwort', autocomplete: create ? 'new-password' : 'current-password', required: true, minLength: create ? 6 : 1 });
-      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: mail ? 'Endgültig löschen' : title }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
-      const s = sheet(title, mail ? 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.' : '', [m, p, $('div', {}, no, ok), ...(create || mail ? [] : [$('div', {}, fg)])]);
+    // Ein Formular für alles: gibt es das Konto noch nicht, legt Karmin es an. Echte Felder, damit Schlüsselbund und Passwortmanager funktionieren.
+    login: (mail, msg) => {
+      const m = $('input', { type: 'email', placeholder: 'E-Mail', autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '' });
+      const p = $('input', { type: 'password', placeholder: 'Passwort, mindestens 6 Zeichen', autocomplete: 'current-password', required: true });
+      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Weiter' });
+      const eye = $('button', { type: 'button', textContent: 'Passwort zeigen' }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
+      const er = $('p', { className: 'err', textContent: msg || '', hidden: !msg });
+      const s = sheet('Mit E-Mail anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
       const send = how => { answers.push('k' + JSON.stringify({ how, mail: m.value.trim(), pw: how === 'reset' ? '' : p.value })); p.value = ''; s.close(); };
+      const bad = t => { er.textContent = t; er.hidden = false; };
+      s.f.noValidate = true;
       no.onclick = s.close;
-      fg.onclick = () => { if (m.reportValidity()) send('reset'); };
-      s.f.onsubmit = e => { e.preventDefault(); send(mail ? 'del' : create ? 'neu' : 'in'); };
+      eye.onclick = () => { const z = p.type === 'password'; p.type = z ? 'text' : 'password'; eye.textContent = z ? 'Passwort verbergen' : 'Passwort zeigen'; };
+      const mailOk = () => /^\S+@\S+\.\S+$/.test(m.value.trim()) || (bad('Bitte gib deine E-Mail-Adresse vollständig ein, zum Beispiel name@beispiel.de.'), m.focus(), false);
+      fg.onclick = () => { if (mailOk()) send('reset'); };
+      s.f.onsubmit = e => { e.preventDefault(); if (!mailOk()) return; if (p.value.length < 6) { bad('Das Passwort braucht mindestens 6 Zeichen.'); p.focus(); return; } send('auto'); };
       (mail ? p : m).focus();
+    },
+    leave: mail => {
+      const m = $('input', { type: 'email', autocomplete: 'username', value: mail, readOnly: true }), p = $('input', { type: 'password', placeholder: 'Passwort', autocomplete: 'current-password', required: true });
+      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Endgültig löschen' });
+      const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [m, p, $('div', {}, no, ok)]);
+      no.onclick = s.close;
+      s.f.onsubmit = e => { e.preventDefault(); answers.push('k' + JSON.stringify({ how: 'del', mail, pw: p.value })); p.value = ''; s.close(); };
+      p.focus();
     },
     // '' = nichts anzubieten, 'ios' = Anleitung zum Home-Bildschirm zeigen
     install: () => !window.KARMIN_NATIVE && top_ && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches ? 'ios' : '',
@@ -162,13 +178,30 @@ p{margin:0;max-width:34ch}
   if ('speechSynthesis' in window) document.addEventListener('touchend', () => { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }, { once: true, capture: true });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   // Eigene Installation: Offline-Betrieb über den Service Worker (Dateien nur im Paket Karmin-iPhone-Web).
-  if ('ja' === 'ja' && !window.KARMIN_NATIVE && top_ && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e.message));
+  // Neue Fassung: beim Öffnen gleich übernehmen, mitten im Spiel nur anbieten.
+  if ('ja' === 'ja' && !window.KARMIN_NATIVE && top_ && 'serviceWorker' in navigator) {
+    const sw = navigator.serviceWorker; let go = false;
+    const take = w => { go = true; w.postMessage('neu'); };
+    sw.addEventListener('controllerchange', () => { if (go) location.reload(); });
+    const offer = w => {
+      if (!sw.controller || document.getElementById('neu')) return;
+      if (document.getElementById('load')) return take(w);
+      const b = $('button', { id: 'neu', textContent: 'Neue Version ist da: jetzt laden' }); b.onclick = () => { b.textContent = 'Einen Moment …'; take(w); };
+      document.body.append(b);
+    };
+    sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
+      if (r.waiting) offer(r.waiting);
+      r.addEventListener('updatefound', () => { const w = r.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
+      let t = Date.now();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t > 600000) { t = Date.now(); r.update().catch(() => {}); } });
+    }).catch(e => console.warn(e.message));
+  }
 }
 </script>
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13868176,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13869360,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
   // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
   const real = window.fetch.bind(window), total = cfg.fileSizes;
