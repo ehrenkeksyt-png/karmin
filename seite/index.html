@@ -38,7 +38,7 @@ p{margin:0;max-width:34ch}
 #sheet div{display:flex;flex-wrap:wrap;gap:10px}
 #sheet button{flex:1 1 130px;min-height:48px;font:600 17px Barlow,system-ui,sans-serif;color:#f7efe8;background:#2b2320;border:0;border-radius:10px;padding:0 14px}
 #sheet button.go{background:#dc2438;color:#fff}
-#sheet button.google{flex:none;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}#sheet button[disabled]{opacity:.6}#sheet button.mail{flex:none;width:100%}#sheet p.or{text-align:center;margin:0}
+#sheet button.google{flex:none;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}#sheet button[disabled]{opacity:.6}#sheet a{color:#fff;text-align:center}#sheet button.mail{flex:none;width:100%}#sheet p.or{text-align:center;margin:0}
 #again{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:16px;background:#161413;text-align:center}
 #again button{min-height:52px;padding:0 24px;font:600 18px Barlow,system-ui,sans-serif;color:#fff;background:#dc2438;border:0;border-radius:10px}
 </style>
@@ -106,6 +106,7 @@ p{margin:0;max-width:34ch}
     canSpeak: () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
     speaking: () => speechSynthesis.speaking || speechSynthesis.pending,
     native: () => !!window.KARMIN_NATIVE,
+    version: () => '25.12., 02:39',
     base: () => new URL('.', document.baseURI).href,
     speak: (t, pitch, female) => {
       const sy = window.speechSynthesis;
@@ -169,6 +170,8 @@ p{margin:0;max-width:34ch}
       const eye = $('button', { type: 'button', textContent: 'Passwort zeigen' }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
       const er = $('p', { className: 'err', textContent: msg || '', hidden: !msg });
       const bad = t => { er.textContent = t; er.hidden = false; };
+      // Google steht in jedem Formular. Eingebettet in eine andere Seite geht es nicht, dann hilft der Browser.
+      const gopt = (b, done) => gcfg ? [gbtn('Weiter mit Google', 'google', b, done)] : window.KARMIN_NATIVE ? [] : [$('a', { href: 'https://ehrenkeksyt-png.github.io/karmin/', target: '_blank', rel: 'noopener', textContent: 'Mit Google anmelden: Karmin im Browser öffnen' })];
       if (gcfg && !mail && !msg && !direct) {   // Auswahl: womit anmelden?
         const em = $('button', { type: 'button', className: 'mail', textContent: 'Weiter mit E-Mail' });
         const w = sheet('Anmelden', 'Womit möchtest du dich anmelden? Dein Spielstand ist dann auf jedem Gerät da.', [er, gbtn('Weiter mit Google', 'google', bad, () => w.close()), em, $('div', {}, no)]);
@@ -176,7 +179,7 @@ p{margin:0;max-width:34ch}
         em.onclick = () => { w.close(); window.kweb.login('', '', true); };
         return;
       }
-      const s = sheet(gcfg ? 'Mit E-Mail anmelden' : 'Anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
+      const s = sheet(gcfg ? 'Mit E-Mail anmelden' : 'Anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, ...gopt(bad, () => s.close()), m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
       const send = how => { answers.push('k' + JSON.stringify({ how, mail: m.value.trim(), pw: how === 'reset' ? '' : p.value })); p.value = ''; s.close(); };
       s.f.noValidate = true;
       no.onclick = s.close;
@@ -226,12 +229,13 @@ p{margin:0;max-width:34ch}
   // Eigene Installation: Offline-Betrieb über den Service Worker (Dateien nur im Paket Karmin-iPhone-Web).
   // Neue Fassung: beim Öffnen gleich übernehmen, mitten im Spiel nur anbieten.
   if ('ja' === 'ja' && !window.KARMIN_NATIVE && top_ && 'serviceWorker' in navigator) {
-    const sw = navigator.serviceWorker; let go = false;
+    const sw = navigator.serviceWorker; let go = false, used = false;
+    document.addEventListener('pointerdown', () => { used = true; }, { once: true, capture: true });
     const take = w => { go = true; w.postMessage('neu'); };
     sw.addEventListener('controllerchange', () => { if (go) location.reload(); });
     const offer = w => {
       if (!sw.controller || document.getElementById('neu')) return;
-      if (document.getElementById('load')) return take(w);
+      if (!used) return take(w);   // noch nichts angetippt: gleich übernehmen
       const b = $('button', { id: 'neu', textContent: 'Neue Version ist da: jetzt laden' }); b.onclick = () => { b.textContent = 'Einen Moment …'; take(w); };
       document.body.append(b);
     };
@@ -248,7 +252,7 @@ p{margin:0;max-width:34ch}
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13916732,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13917180,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
   // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
   const real = window.fetch.bind(window), total = cfg.fileSizes;
