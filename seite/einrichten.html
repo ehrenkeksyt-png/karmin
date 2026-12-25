@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Karmin einrichten</title>
+<style>
+body{margin:0;background:#161413;color:#f7efe8;font:17px/1.5 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 16px 60px;display:grid;gap:14px}
+h1{margin:0;font-size:30px}h2{margin:0;font-size:20px}p{margin:0;color:#cbbfb7}section{background:#211e1c;border:1px solid #34302d;border-radius:16px;padding:18px;display:grid;gap:12px}
+ol{margin:0;padding-left:22px;color:#cbbfb7}li{margin:4px 0}b{color:#f7efe8}
+.st{font-weight:600;color:#f0b23a}.ok .st{color:#4fbf78}a.b,button{display:block;box-sizing:border-box;width:100%;text-align:center;font:600 17px system-ui,sans-serif;border:0;border-radius:11px;padding:14px;text-decoration:none;color:#fff;background:#dc2438}button.s{background:#2d2927}
+</style></head><body><main>
+<h1>Karmin einrichten</h1>
+<p>Vier kleine Schritte in deinem Firebase. Komm nach jedem Schritt hierher zurück: Die Seite prüft selbst, ob es geklappt hat.</p>
+<section id="google"><h2>1. Google einschalten</h2><div class="st">Wird geprüft …</div><ol><li>Knopf unten antippen.</li><li>„Neuen Anbieter hinzufügen“ und dann <b>Google</b> wählen.</li><li>Schalter auf <b>Aktivieren</b>, deine E-Mail als Support-E-Mail auswählen, <b>Speichern</b>.</li></ol><a class="b" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/karmin-d29de/authentication/providers">Firebase öffnen</a></section>
+<section id="gast"><h2>2. Gäste erlauben</h2><div class="st">Wird geprüft …</div><p>Damit deine Freunde ohne Anmeldung mitspielen können.</p><ol><li>Auf derselben Seite wieder „Neuen Anbieter hinzufügen“.</li><li><b>Anonym</b> wählen, aktivieren, speichern.</li></ol><a class="b" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/karmin-d29de/authentication/providers">Firebase öffnen</a></section>
+<section id="domain"><h2>3. Adresse der App erlauben</h2><div class="st">Wird geprüft …</div><ol><li>Adresse kopieren und Knopf darunter antippen.</li><li><b>Autorisierte Domains</b> wählen, dann <b>Domain hinzufügen</b>.</li><li>Einfügen und hinzufügen.</li></ol><button class="s" id="dk">Adresse kopieren</button><a class="b" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/karmin-d29de/authentication/settings">Firebase öffnen</a></section>
+<section id="regeln"><h2>4. Regeln für Online-Partien</h2><div class="st">Wird geprüft …</div><ol><li>Regeln kopieren und Knopf darunter antippen.</li><li>Im Textfeld <b>alles markieren und löschen</b>, dann einfügen.</li><li>Auf <b>Veröffentlichen</b> tippen.</li></ol><button class="s" id="rk">Regeln kopieren</button><a class="b" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/karmin-d29de/firestore/rules">Firebase öffnen</a></section>
+<button class="s" id="neu">Nochmal prüfen</button>
+<p id="alles"></p>
+</main><script id="regeltext" type="text/plain">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Spielstand: nur der Besitzer
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['save', 'time', 'xp', 'elo'])
+        && request.resource.data.save is string && request.resource.data.save.size() < 900000
+        && request.resource.data.time is int && request.resource.data.xp is int && request.resource.data.elo is int;
+    }
+    // Online-Partien: Wer den Code kennt, darf beitreten. Ziehen darf nur, wer dran ist.
+    match /partien/{code} {
+      function ich() { return request.auth.uid; }
+      function alt() { return resource.data; }
+      function neu() { return request.resource.data; }
+      function nur(felder) { return neu().diff(alt()).affectedKeys().hasOnly(felder); }
+      function dran() { return alt().n % 2 == 0 ? alt().w : alt().b; }
+      function spielt() { return ich() == alt().w || ich() == alt().b; }
+      function verliertWeiss(weiss) { return weiss ? '0-1' : '1-0'; }
+      function beitritt() {
+        return alt().state == 0 && !spielt() && neu().state == 1 && neu().zeit == request.time
+          && (alt().w == '' ? nur(['w', 'wn', 'state', 'zeit']) && neu().w == ich() && neu().wn is string && neu().wn.size() <= 18
+                            : nur(['b', 'bn', 'state', 'zeit']) && neu().b == ich() && neu().bn is string && neu().bn.size() <= 18);
+      }
+      function uhr() {
+        return alt().n % 2 == 0 ? neu().tb == alt().tb && neu().tw is int && neu().tw <= alt().tw + alt().inc * 1000
+                                : neu().tw == alt().tw && neu().tb is int && neu().tb <= alt().tb + alt().inc * 1000;
+      }
+      function zug() {
+        return alt().state == 1 && ich() == dran() && nur(['zuege', 'n', 'tw', 'tb', 'zeit', 'angebot', 'state', 'erg', 'grund'])
+          && neu().n == alt().n + 1 && neu().n < 1000 && neu().zeit == request.time && neu().angebot == '' && uhr()
+          && neu().zuege.matches(alt().zuege + '[a-h][1-8][a-h][1-8][nbrq]? ')
+          && (neu().state == 1 && neu().erg == ''
+            || neu().state == 2 && neu().grund == 'mate' && neu().erg == verliertWeiss(alt().n % 2 == 1)
+            || neu().state == 2 && neu().grund in ['stalemate', 'rep', '50', 'material'] && neu().erg == '1/2-1/2');
+      }
+      function ende() {
+        return alt().state == 1 && spielt() && neu().state == 2 && nur(['state', 'erg', 'grund'])
+          && (neu().grund == 'resign' && neu().erg == verliertWeiss(ich() == alt().w)
+            || neu().grund == 'agreed' && neu().erg == '1/2-1/2' && alt().angebot == (ich() == alt().w ? 'b' : 'w')
+            || neu().grund == 'time' && alt().min > 0 && alt().n > 1 && neu().erg == verliertWeiss(alt().n % 2 == 0)
+               && request.time > alt().zeit + duration.value(alt().n % 2 == 0 ? alt().tw : alt().tb, 'ms'));
+      }
+      function angebot() {
+        return alt().state == 1 && spielt() && nur(['angebot']) && neu().angebot in ['', ich() == alt().w ? 'w' : 'b'];
+      }
+      function revanche() {
+        return alt().state == 2 && spielt() && nur(['neu']) && alt().neu == '' && neu().neu.matches('[A-Z2-9]{8}');
+      }
+      allow get: if request.auth != null;
+      allow delete: if request.auth != null && spielt() && alt().state != 1;
+      allow create: if request.auth != null && code.matches('[A-Z2-9]{8}')
+        && neu().keys().hasOnly(['w', 'b', 'wn', 'bn', 'min', 'inc', 'tw', 'tb', 'zuege', 'n', 'state', 'erg', 'grund', 'angebot', 'neu', 'zeit'])
+        && (neu().w == ich() && neu().b == '' && neu().bn == '' && neu().wn is string && neu().wn.size() <= 18
+          || neu().b == ich() && neu().w == '' && neu().wn == '' && neu().bn is string && neu().bn.size() <= 18)
+        && neu().min in [0, 5, 10, 15] && neu().inc in [0, 10] && neu().tw == neu().min * 60000 && neu().tb == neu().tw
+        && neu().zuege == '' && neu().n == 0 && neu().state == 0 && neu().erg == '' && neu().grund == '' && neu().angebot == '' && neu().neu == ''
+        && neu().zeit == request.time;
+      allow update: if request.auth != null && (beitritt() || zug() || ende() || angebot() || revanche());
+    }
+  }
+}
+</script><script>
+const K='AIzaSyC5Ujja44-Af7z65lT7ofIxMwCjd-TkQ8I',H='ehrenkeksyt-png.github.io',I='https://identitytoolkit.googleapis.com/v1/',$=i=>document.getElementById(i);
+const post=(u,b,t)=>fetch(u,{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify(b)});
+const set=(i,ok,t)=>{$(i).className=ok?'ok':'';$(i).querySelector('.st').textContent=ok?'✓ Fertig':t||'Noch offen'};
+let laeuft=false;
+async function pruefe(){if(laeuft)return;laeuft=true;try{
+ const o={};
+ o.google=(await post(I+'accounts:createAuthUri?key='+K,{providerId:'google.com',continueUri:'http://localhost'})).ok;set('google',o.google);
+ o.domain=((await(await fetch(I+'projects?key='+K)).json()).authorizedDomains||[]).includes(H);set('domain',o.domain);
+ const g=await post(I+'accounts:signUp?key='+K,{returnSecureToken:true});o.gast=g.ok;set('gast',g.ok);
+ if(g.ok){const t=(await g.json()).idToken,D='projects/karmin-d29de/databases/(default)/documents';
+  o.regeln=(await post('https://firestore.googleapis.com/v1/'+D+':batchGet',{documents:[D+'/partien/ZZZZ2222']},t)).ok;set('regeln',o.regeln);
+  await post(I+'accounts:delete?key='+K,{idToken:t})}
+ else set('regeln',false,'Kann ich erst nach Schritt 2 prüfen');
+ $('alles').textContent=o.google&&o.domain&&o.gast&&o.regeln?'Alles fertig! Öffne jetzt die App.':''
+}catch(e){$('alles').textContent='Keine Verbindung. Bist du online?'}laeuft=false}
+const kopiere=async(b,t)=>{const a=b.dataset.a||(b.dataset.a=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent='✓ Kopiert'}catch(e){b.textContent='Kopieren ging nicht'}setTimeout(()=>b.textContent=a,2000)};
+$('dk').onclick=e=>kopiere(e.target,H);$('rk').onclick=e=>kopiere(e.target,$('regeltext').textContent.trim()+'\n');$('neu').onclick=pruefe;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pruefe()});pruefe();
+</script></body></html>
