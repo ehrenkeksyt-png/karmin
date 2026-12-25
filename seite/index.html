@@ -240,8 +240,9 @@ p{margin:0;max-width:34ch}
       document.body.append(b);
     };
     sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
-      if (r.waiting) offer(r.waiting);
-      r.addEventListener('updatefound', () => { const w = r.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
+      if (r.waiting && r.active) offer(r.waiting);
+      r.addEventListener('updatefound', () => { const w = r.installing; if (!r.active) return;   // erste Installation ist keine neue Version
+        w && w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
       let t = Date.now();
       document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t > 600000) { t = Date.now(); r.update().catch(() => {}); } });
     }).catch(e => console.warn(e.message));
