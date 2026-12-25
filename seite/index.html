@@ -11,20 +11,20 @@
 <meta name="apple-mobile-web-app-title" content="Karmin">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#151110">
+<meta name="theme-color" content="#161413">
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 <style>
-html,body{margin:0;height:100%;background:#151110;color:#fbf3ea;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font:17px/1.5 Barlow,system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#161413;color:#fbf3ea;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font:17px/1.5 Barlow,system-ui,sans-serif}
 canvas{display:block;outline:none}
-#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(120deg,#0d0a09 0 54%,#dc2436 54.1%);text-align:center}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#161413;text-align:center}
 #load img{width:128px;height:128px;border-radius:24px}
 h1{margin:0;font-size:44px;line-height:1.05}
 #track{width:min(320px,70vw);height:10px;border-radius:5px;background:#3a302d;overflow:hidden}
 #fill{height:100%;width:0;background:#fbf3ea;border-radius:5px}
 p{margin:0;max-width:34ch}
-#box{display:grid;justify-items:center;gap:18px;background:#151110;padding:32px 36px;border-radius:20px}
+#box{display:grid;justify-items:center;gap:18px;background:#161413;padding:32px 36px;border-radius:20px}
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #sheet{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.66);touch-action:auto;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
 #sheet form{box-sizing:border-box;width:min(520px,100%);display:grid;gap:12px;background:#1f1917;color:#f7efe8;padding:20px;border-radius:16px}
@@ -38,7 +38,8 @@ p{margin:0;max-width:34ch}
 #sheet div{display:flex;flex-wrap:wrap;gap:10px}
 #sheet button{flex:1 1 130px;min-height:48px;font:600 17px Barlow,system-ui,sans-serif;color:#f7efe8;background:#2b2320;border:0;border-radius:10px;padding:0 14px}
 #sheet button.go{background:#dc2438;color:#fff}
-#again{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:16px;background:#151110;text-align:center}
+#sheet button.google{flex:none;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}#sheet button[disabled]{opacity:.6}#sheet p.or{text-align:center;margin:0}
+#again{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:16px;background:#161413;text-align:center}
 #again button{min-height:52px;padding:0 24px;font:600 18px Barlow,system-ui,sans-serif;color:#fff;background:#dc2438;border:0;border-radius:10px}
 </style>
 </head>
@@ -74,6 +75,8 @@ p{margin:0;max-width:34ch}
     document.body.append(s);
     return { f, close };
   };
+  let gsign = null;
+  const gbtn = (t, how, bad, done) => { const b = $('button', { type: 'button', className: 'google' }); b.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'; b.append(t); b.onclick = async () => { try { b.disabled = true; answers.push('k' + JSON.stringify({ how, ...await gsign() })); done(); } catch (e) { b.disabled = false; if (!/popup-closed|cancelled-popup/.test(e.code || '')) bad(/popup-blocked/.test(e.code || '') ? 'Dein Browser hat das Google-Fenster blockiert. Tippe bitte noch einmal.' : /network/.test(e.code || '') ? 'Keine Verbindung. Bist du online?' : 'Die Anmeldung mit Google hat nicht geklappt. Nimm sonst deine E-Mail.'); } }; return b; };
   window.kweb = {
     // Vorlesen mit der deutschen Stimme des Geräts; leerer Text = sofort still
     canSpeak: () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
@@ -129,13 +132,45 @@ p{margin:0;max-width:34ch}
       s.f.onsubmit = e => { e.preventDefault(); if (!box.value.trim()) { info.textContent = 'Füge zuerst eine Sicherung ein oder wähle eine Datei.'; return; } answers.push('b' + box.value.trim()); s.close(); };
     },
     // Ein Formular für alles: gibt es das Konto noch nicht, legt Karmin es an. Echte Felder, damit Schlüsselbund und Passwortmanager funktionieren.
+    // Weiterempfehlen: Teilen-Menü des Handys, sonst Link kopieren
+    share: () => {
+      const url = new URL('.', document.baseURI).href, info = $('p', { textContent: url });
+      const no = $('button', { type: 'button', textContent: 'Schließen' }), go = $('button', { className: 'go', textContent: navigator.share ? 'Teilen' : 'Link kopieren' });
+      const s = sheet('App weiterempfehlen', 'Schick den Link an Freunde. Sie öffnen ihn einfach im Browser und können sofort spielen.', [info, $('div', {}, no, go)]);
+      no.onclick = s.close;
+      s.f.onsubmit = async e => {
+        e.preventDefault();
+        try { if (navigator.share) { await navigator.share({ title: 'Karmin Schach', text: 'Lern mit mir Schach:', url }); s.close(); return; } await navigator.clipboard.writeText(url); info.textContent = 'Der Link ist kopiert.'; }
+        catch (x) { if (x.name !== 'AbortError') info.textContent = url; }
+      };
+    },
+    // Google-Anmeldung: Der Knopf erscheint erst, wenn sie in Firebase eingeschaltet und diese Adresse dort erlaubt ist.
+    google: async json => {
+      const c = JSON.parse(json), host = c.authHost || 'https://identitytoolkit.googleapis.com';
+      if (window.KARMIN_NATIVE || !top_) return;
+      try {
+        if (!c.emulator) {
+          const [a, b] = await Promise.all([fetch(host + '/v1/accounts:createAuthUri?key=' + c.apiKey, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ providerId: 'google.com', continueUri: location.origin }) }), fetch(host + '/v1/projects?key=' + c.apiKey)]);
+          if (!a.ok || !b.ok || !((await b.json()).authorizedDomains || []).includes(location.hostname)) return;
+        }
+        const [A, F] = await Promise.all([import(new URL('fb/app.js', document.baseURI).href), import(new URL('fb/auth.js', document.baseURI).href)]);
+        const auth = F.initializeAuth(A.initializeApp({ apiKey: c.apiKey, projectId: c.projectId, authDomain: c.projectId + '.firebaseapp.com' }), { persistence: F.inMemoryPersistence, popupRedirectResolver: F.browserPopupRedirectResolver });
+        if (c.emulator) F.connectAuthEmulator(auth, c.emulator, { disableWarnings: true });
+        auth.languageCode = 'de';
+        gsign = async () => {
+          const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+          const u = (await F.signInWithPopup(auth, p)).user;
+          return { uid: u.uid, mail: u.email, refresh: u.refreshToken, token: await u.getIdToken() };
+        };
+      } catch (e) { console.warn('Google-Anmeldung nicht bereit: ' + e.message); }
+    },
     login: (mail, msg) => {
       const m = $('input', { type: 'email', placeholder: 'E-Mail', autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '' });
       const p = $('input', { type: 'password', placeholder: 'Passwort, mindestens 6 Zeichen', autocomplete: 'current-password', required: true });
       const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Weiter' });
       const eye = $('button', { type: 'button', textContent: 'Passwort zeigen' }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
       const er = $('p', { className: 'err', textContent: msg || '', hidden: !msg });
-      const s = sheet('Mit E-Mail anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
+      const s = sheet('Anmelden', gsign ? '' : 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, ...(gsign ? [gbtn('Mit Google anmelden', 'google', t => bad(t), () => s.close()), $('p', { className: 'or', textContent: 'oder mit E-Mail (neu? Denk dir ein Passwort aus)' })] : []), m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
       const send = how => { answers.push('k' + JSON.stringify({ how, mail: m.value.trim(), pw: how === 'reset' ? '' : p.value })); p.value = ''; s.close(); };
       const bad = t => { er.textContent = t; er.hidden = false; };
       s.f.noValidate = true;
@@ -144,9 +179,15 @@ p{margin:0;max-width:34ch}
       const mailOk = () => /^\S+@\S+\.\S+$/.test(m.value.trim()) || (bad('Bitte gib deine E-Mail-Adresse vollständig ein, zum Beispiel name@beispiel.de.'), m.focus(), false);
       fg.onclick = () => { if (mailOk()) send('reset'); };
       s.f.onsubmit = e => { e.preventDefault(); if (!mailOk()) return; if (p.value.length < 6) { bad('Das Passwort braucht mindestens 6 Zeichen.'); p.focus(); return; } send('auto'); };
-      (mail ? p : m).focus();
+      if (!gsign) (mail ? p : m).focus();
     },
-    leave: mail => {
+    leave: (mail, google) => {
+      if (google) {
+        const er = $('p', { className: 'err', hidden: true }), no = $('button', { type: 'button', textContent: 'Abbrechen' });
+        const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [er, ...(gsign ? [gbtn('Mit Google bestätigen und löschen', 'gdel', t => { er.textContent = t; er.hidden = false; }, () => s.close())] : [$('p', { textContent: 'Dafür musst du online sein. Versuch es gleich noch einmal.' })]), $('div', {}, no)]);
+        no.onclick = s.close;
+        return;
+      }
       const m = $('input', { type: 'email', autocomplete: 'username', value: mail, readOnly: true }), p = $('input', { type: 'password', placeholder: 'Passwort', autocomplete: 'current-password', required: true });
       const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Endgültig löschen' });
       const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [m, p, $('div', {}, no, ok)]);
@@ -201,7 +242,7 @@ p{margin:0;max-width:34ch}
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13869360,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13889588,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
   // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
   const real = window.fetch.bind(window), total = cfg.fileSizes;

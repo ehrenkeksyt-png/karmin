@@ -17,6 +17,7 @@
 | 3D-Bilder, selbst gerendert (`tools/render_scenes.py`) | Modell „Chess Set“ von Riley Queen und HDRI „Studio Small 09“, Poly Haven | CC0 |
 | Musik (`tools/build_music.py`) | eigens für Karmin erzeugt, keine fremden Aufnahmen | frei |
 | Symbole | Lucide | ISC |
+| Google-Anmeldung im Browser (`web/fb/`) | Firebase JavaScript SDK 13.5.1, Google | Apache 2.0 |
 | Schrift Barlow | The Barlow Project Authors | OFL-1.1 |
 
 Stockfish läuft als eigenes Programm neben der App. Es wurde unverändert gebaut:
