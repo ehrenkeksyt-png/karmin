@@ -227,7 +227,7 @@ document.documentElement.lang = window.klang;
     kauf: (was, id) => window.webkit?.messageHandlers?.kauf?.postMessage({ was, id }),
     lang: l => { window.klang = document.documentElement.lang = l; try { localStorage.setItem('karmin_lang', l); } catch (e) {} },
     demo: () => window.kdemo || 0,   // Zug, bei dem der Ladebildschirm angekommen ist
-    version: () => '25.12., 18:33',
+    version: () => '25.12., 18:56',
     base: () => new URL('.', document.baseURI).href,
     speak: (t, pitch, female) => {
       const sy = window.speechSynthesis;
@@ -384,10 +384,10 @@ document.documentElement.lang = window.klang;
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9605892,"index.wasm":24414813},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9605908,"index.wasm":24414813},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = W('Karmin konnte nicht starten:') + ' ' + t; };
   // Spiel-Engine und Spieldaten liegen gzip-komprimiert bei und werden hier entpackt. Der Balken zählt die geladenen, nicht die entpackten Bytes.
-  const real = window.fetch.bind(window), packs = { 'index.wasm': 'engine.bin', 'index.pck': 'daten.bin' }, got = {}, all = 12505291;
+  const real = window.fetch.bind(window), packs = { 'index.wasm': 'engine.bin', 'index.pck': 'daten.bin' }, got = {}, all = 12505289;
   window.fetch = async (u, o) => {
     const s = String(u && u.url || u), k = Object.keys(packs).find(n => s.split('?')[0].endsWith(n));
     if (!k) return real(u, o);
