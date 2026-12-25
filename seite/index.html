@@ -75,8 +75,23 @@ p{margin:0;max-width:34ch}
     document.body.append(s);
     return { f, close };
   };
-  let gsign = null;
-  const gbtn = (t, how, bad, done) => { const b = $('button', { type: 'button', className: 'google' }); b.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'; b.append(t); b.onclick = async () => { try { b.disabled = true; answers.push('k' + JSON.stringify({ how, ...await gsign() })); done(); } catch (e) { b.disabled = false; if (!/popup-closed|cancelled-popup/.test(e.code || '')) bad(/popup-blocked/.test(e.code || '') ? 'Dein Browser hat das Google-Fenster blockiert. Tippe bitte noch einmal.' : /network/.test(e.code || '') ? 'Keine Verbindung. Bist du online?' : 'Die Anmeldung mit Google hat nicht geklappt. Nimm sonst deine E-Mail.'); } }; return b; };
+  // Google: Der Knopf ist immer da. Das Google-Modul wird im Hintergrund geladen und bei Bedarf erneut versucht.
+  let gsign = null, gcfg = null, gload = null;
+  const gready = () => gsign ? Promise.resolve(true) : gload ||= Promise.race([(async () => {
+    const c = gcfg, urls = ['app', 'auth'].map(n => new URL('fb/' + n + '.js', document.baseURI).href);
+    for (const x of await Promise.all(urls.map(u => fetch(u)))) { if (!x.ok) throw new Error(x.status); await x.arrayBuffer(); }   // erst sicher holen: ein fehlgeschlagenes import() merkt sich der Browser
+    const [A, F] = await Promise.all(urls.map(u => import(u)));
+    const auth = F.initializeAuth(A.initializeApp({ apiKey: c.apiKey, projectId: c.projectId, authDomain: c.projectId + '.firebaseapp.com' }), { persistence: F.inMemoryPersistence, popupRedirectResolver: F.browserPopupRedirectResolver });
+    if (c.emulator) F.connectAuthEmulator(auth, c.emulator, { disableWarnings: true });
+    auth.languageCode = 'de';
+    gsign = async () => {
+      const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      const u = (await F.signInWithPopup(auth, p)).user;
+      return { uid: u.uid, mail: u.email, refresh: u.refreshToken, token: await u.getIdToken() };
+    };
+    return true;
+  })(), new Promise((_, no) => setTimeout(() => no(new Error('Zeit abgelaufen')), 15000))]).catch(e => { console.warn('Google-Anmeldung nicht bereit: ' + e.message); return false; }).finally(() => { gload = null; });
+  const gbtn = (t, how, bad, done) => { const b = $('button', { type: 'button', className: 'google' }); b.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'; const tx = $('span', { textContent: t }), load = () => { b.disabled = true; tx.textContent = 'Google wird geladen …'; gready().then(ok => { b.disabled = false; tx.textContent = t; if (!ok) bad('Google ist gerade nicht erreichbar. Tippe gleich noch einmal darauf.'); }); }; b.append(tx); if (!gsign) load(); b.onclick = async () => { if (!gsign) return load(); try { b.disabled = true; answers.push('k' + JSON.stringify({ how, ...await gsign() })); done(); } catch (e) { b.disabled = false; if (!/popup-closed|cancelled-popup/.test(e.code || '')) bad(/popup-blocked/.test(e.code || '') ? 'Dein Browser hat das Google-Fenster blockiert. Tippe bitte noch einmal.' : /network/.test(e.code || '') ? 'Keine Verbindung. Bist du online?' : 'Die Anmeldung mit Google hat nicht geklappt. Nimm sonst deine E-Mail.'); } }; return b; };
   const send = (title, sub, text, url) => {
     const info = $('p', { textContent: url }), no = $('button', { type: 'button', textContent: 'Schließen' });
     const copy = $('button', { type: 'button', textContent: 'Link kopieren' }), go = $('button', { className: 'go', textContent: 'Teilen', hidden: !navigator.share });
@@ -146,26 +161,7 @@ p{margin:0;max-width:34ch}
     invite: (url, code) => send('Freund einladen', 'Dein Freund tippt auf den Link und ihr könnt spielen.', 'Spiel Schach gegen mich! Code: ' + code, url),
     // Code einer Einladung aus der Adresse, genau einmal
     invited: () => { const u = new URL(location.href), c = u.searchParams.get('partie') || ''; if (c) { u.searchParams.delete('partie'); history.replaceState(null, '', u.href); } return c.slice(0, 20); },
-    // Google-Anmeldung: Der Knopf erscheint erst, wenn sie in Firebase eingeschaltet und diese Adresse dort erlaubt ist.
-    google: async json => {
-      const c = JSON.parse(json), host = c.authHost || 'https://identitytoolkit.googleapis.com';
-      if (window.KARMIN_NATIVE || !top_) return;
-      try {
-        if (!c.emulator) {
-          const [a, b] = await Promise.all([fetch(host + '/v1/accounts:createAuthUri?key=' + c.apiKey, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ providerId: 'google.com', continueUri: location.origin }) }), fetch(host + '/v1/projects?key=' + c.apiKey)]);
-          if (!a.ok || !b.ok || !((await b.json()).authorizedDomains || []).includes(location.hostname)) return;
-        }
-        const [A, F] = await Promise.all([import(new URL('fb/app.js', document.baseURI).href), import(new URL('fb/auth.js', document.baseURI).href)]);
-        const auth = F.initializeAuth(A.initializeApp({ apiKey: c.apiKey, projectId: c.projectId, authDomain: c.projectId + '.firebaseapp.com' }), { persistence: F.inMemoryPersistence, popupRedirectResolver: F.browserPopupRedirectResolver });
-        if (c.emulator) F.connectAuthEmulator(auth, c.emulator, { disableWarnings: true });
-        auth.languageCode = 'de';
-        gsign = async () => {
-          const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
-          const u = (await F.signInWithPopup(auth, p)).user;
-          return { uid: u.uid, mail: u.email, refresh: u.refreshToken, token: await u.getIdToken() };
-        };
-      } catch (e) { console.warn('Google-Anmeldung nicht bereit: ' + e.message); }
-    },
+    google: json => { if (window.KARMIN_NATIVE || !top_) return; gcfg = JSON.parse(json); gready(); },
     login: (mail, msg, direct) => {
       const m = $('input', { type: 'email', placeholder: 'E-Mail', autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '' });
       const p = $('input', { type: 'password', placeholder: 'Passwort, mindestens 6 Zeichen', autocomplete: 'current-password', required: true });
@@ -173,14 +169,14 @@ p{margin:0;max-width:34ch}
       const eye = $('button', { type: 'button', textContent: 'Passwort zeigen' }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
       const er = $('p', { className: 'err', textContent: msg || '', hidden: !msg });
       const bad = t => { er.textContent = t; er.hidden = false; };
-      if (gsign && !mail && !msg && !direct) {   // Auswahl: womit anmelden?
+      if (gcfg && !mail && !msg && !direct) {   // Auswahl: womit anmelden?
         const em = $('button', { type: 'button', className: 'mail', textContent: 'Weiter mit E-Mail' });
         const w = sheet('Anmelden', 'Womit möchtest du dich anmelden? Dein Spielstand ist dann auf jedem Gerät da.', [er, gbtn('Weiter mit Google', 'google', bad, () => w.close()), em, $('div', {}, no)]);
         no.onclick = w.close;
         em.onclick = () => { w.close(); window.kweb.login('', '', true); };
         return;
       }
-      const s = sheet(gsign ? 'Mit E-Mail anmelden' : 'Anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
+      const s = sheet(gcfg ? 'Mit E-Mail anmelden' : 'Anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
       const send = how => { answers.push('k' + JSON.stringify({ how, mail: m.value.trim(), pw: how === 'reset' ? '' : p.value })); p.value = ''; s.close(); };
       s.f.noValidate = true;
       no.onclick = s.close;
@@ -193,7 +189,7 @@ p{margin:0;max-width:34ch}
     leave: (mail, google) => {
       if (google) {
         const er = $('p', { className: 'err', hidden: true }), no = $('button', { type: 'button', textContent: 'Abbrechen' });
-        const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [er, ...(gsign ? [gbtn('Mit Google bestätigen und löschen', 'gdel', t => { er.textContent = t; er.hidden = false; }, () => s.close())] : [$('p', { textContent: 'Dafür musst du online sein. Versuch es gleich noch einmal.' })]), $('div', {}, no)]);
+        const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [er, ...(gcfg ? [gbtn('Mit Google bestätigen und löschen', 'gdel', t => { er.textContent = t; er.hidden = false; }, () => s.close())] : [$('p', { textContent: 'Dafür musst du online sein. Versuch es gleich noch einmal.' })]), $('div', {}, no)]);
         no.onclick = s.close;
         return;
       }
@@ -244,7 +240,7 @@ p{margin:0;max-width:34ch}
       r.addEventListener('updatefound', () => { const w = r.installing; if (!r.active) return;   // erste Installation ist keine neue Version
         w && w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); });
       let t = Date.now();
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t > 600000) { t = Date.now(); r.update().catch(() => {}); } });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t > 60000) { t = Date.now(); r.update().catch(() => {}); } });
     }).catch(e => console.warn(e.message));
   }
 }
@@ -252,7 +248,7 @@ p{margin:0;max-width:34ch}
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13916172,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13916732,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
   // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
   const real = window.fetch.bind(window), total = cfg.fileSizes;
