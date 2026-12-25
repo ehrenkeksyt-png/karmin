@@ -25,6 +25,24 @@ service cloud.firestore {
         && request.resource.data.save is string && request.resource.data.save.size() < 900000
         && request.resource.data.time is int && request.resource.data.xp is int && request.resource.data.elo is int;
     }
+    // Käufe (Firebase-Erweiterung „Run Payments with Stripe“): Jeder sieht nur seine eigenen.
+    // Bezahlsitzungen legt man selbst an, Abos und Zahlungen schreibt nur die Erweiterung.
+    match /customers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      match /checkout_sessions/{id} {
+        allow read, create: if request.auth != null && request.auth.uid == uid;
+      }
+      match /subscriptions/{id} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+      }
+      match /payments/{id} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+    match /products/{id} {
+      allow read: if true;
+      match /prices/{p} { allow read: if true; }
+    }
     // Online-Partien: Wer den Code kennt, darf beitreten. Ziehen darf nur, wer dran ist.
     match /partien/{code} {
       function ich() { return request.auth.uid; }
