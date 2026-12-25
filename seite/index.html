@@ -51,6 +51,8 @@ p{margin:0;max-width:34ch}
 <script>
 // Texte dieser Seite in allen Sprachen: Deutsch ist der Schlüssel, dahinter en, es, fr, it, tr. Die App meldet ihre Sprache über kweb.lang().
 window.KTEXT = {
+  "Bild teilen": ["Share picture", "Compartir imagen", "Partager l’image", "Condividi immagine", "Resmi paylaş"],
+  "Bild sichern": ["Save picture", "Guardar imagen", "Enregistrer l’image", "Salva immagine", "Resmi kaydet"],
   "Dein Browser unterstützt kein Canvas.": ["Your browser does not support canvas.", "Tu navegador no admite canvas.", "Ton navigateur ne prend pas en charge canvas.", "Il tuo browser non supporta canvas.", "Tarayıcın canvas desteklemiyor."],
   "Ich stelle schon mal die Figuren auf.": ["I’m setting up the pieces.", "Voy colocando las piezas.", "J’installe déjà les pièces.", "Intanto dispongo i pezzi.", "Taşları şimdiden diziyorum."],
   "Kennst du diese Partie? Paul Morphy hat sie 1858 in der Pariser Oper gespielt.": ["Do you know this game? Paul Morphy played it at the Paris Opera in 1858.", "¿Conoces esta partida? Paul Morphy la jugó en 1858 en la Ópera de París.", "Tu connais cette partie ? Paul Morphy l’a jouée en 1858 à l’Opéra de Paris.", "Conosci questa partita? Paul Morphy la giocò nel 1858 all’Opera di Parigi.", "Bu oyunu biliyor musun? Paul Morphy onu 1858’de Paris Operası’nda oynadı."],
@@ -204,14 +206,19 @@ document.documentElement.lang = window.klang;
     copy.onclick = async () => { try { await navigator.clipboard.writeText(url); info.textContent = W('Der Link ist kopiert. Füge ihn in eine Nachricht ein.'); } catch (e) { info.textContent = url; } };
     s.f.onsubmit = async e => { e.preventDefault(); try { await navigator.share({ title: W('Karmin Schach'), text, url }); s.close(); } catch (x) { if (x.name !== 'AbortError') info.textContent = url; } };
   };
+  window.karminKauf = o => answers.push('p' + JSON.stringify(o));
   window.kweb = {
     // Vorlesen mit einer Stimme des Geräts in der Sprache der App; leerer Text = sofort still
     canSpeak: () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
     speaking: () => speechSynthesis.speaking || speechSynthesis.pending,
     native: () => !!window.KARMIN_NATIVE,
+    query: k => new URLSearchParams(location.search).get(k) || '',
+    // Käufe über den App Store, Gegenstück in ios/main.swift. Antwort kommt über window.karminKauf.
+    can_kauf: () => !!window.webkit?.messageHandlers?.kauf,
+    kauf: (was, id) => window.webkit?.messageHandlers?.kauf?.postMessage({ was, id }),
     lang: l => { window.klang = document.documentElement.lang = l; try { localStorage.setItem('karmin_lang', l); } catch (e) {} },
     demo: () => window.kdemo || 0,   // Zug, bei dem der Ladebildschirm angekommen ist
-    version: () => '25.12., 12:59',
+    version: () => '25.12., 14:09',
     base: () => new URL('.', document.baseURI).href,
     speak: (t, pitch, female) => {
       const sy = window.speechSynthesis;
@@ -264,6 +271,17 @@ document.documentElement.lang = window.klang;
     // Ein Formular für alles: gibt es das Konto noch nicht, legt Karmin es an. Echte Felder, damit Schlüsselbund und Passwortmanager funktionieren.
     // Weiterempfehlen: Teilen-Menü des Handys, sonst Link kopieren
     share: () => send(W('App weiterempfehlen'), W('Schick den Link an Freunde. Sie öffnen ihn einfach im Browser und können sofort spielen.'), W('Lern mit mir Schach:'), new URL('.', document.baseURI).href),
+    // Bild einer Partie: Teilen-Menü des Handys, sonst herunterladen
+    picture: (b64, text) => {
+      const f = new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'karmin.png', { type: 'image/png' }), src = URL.createObjectURL(f);
+      const can = navigator.canShare && navigator.canShare({ files: [f] });
+      const im = $('img', { src, alt: '' }); im.style.cssText = 'display:block;max-width:100%;max-height:52vh;margin:0 auto 12px;border-radius:8px';
+      const no = $('button', { type: 'button', textContent: W('Schließen') }), ok = $('button', { className: 'go', textContent: can ? W('Teilen') : W('Bild sichern') });
+      const s = sheet(W('Bild teilen'), '', [im, $('div', {}, no, ok)]);
+      const end = () => { s.close(); setTimeout(() => URL.revokeObjectURL(src), 5000); };
+      no.onclick = end;
+      s.f.onsubmit = async e => { e.preventDefault(); if (can) try { await navigator.share({ files: [f], text }); } catch (x) { if (x.name === 'AbortError') return; } else { const a = $('a', { href: src, download: 'karmin.png' }); document.body.append(a); a.click(); a.remove(); } end(); };
+    },
     invite: (url, code) => send(W('Freund einladen'), W('Dein Freund tippt auf den Link und ihr könnt spielen.'), W('Spiel Schach gegen mich! Code:') + ' ' + code, url),
     // Code einer Einladung aus der Adresse, genau einmal
     invited: () => { const u = new URL(location.href), c = u.searchParams.get('partie') || ''; if (c) { u.searchParams.delete('partie'); history.replaceState(null, '', u.href); } return c.slice(0, 20); },
@@ -357,23 +375,22 @@ document.documentElement.lang = window.klang;
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":20344568,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9361300,"index.wasm":24414813},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = W('Karmin konnte nicht starten:') + ' ' + t; };
-  // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
-  const real = window.fetch.bind(window), total = cfg.fileSizes;
+  // Spiel-Engine und Spieldaten liegen gzip-komprimiert bei und werden hier entpackt. Der Balken zählt die geladenen, nicht die entpackten Bytes.
+  const real = window.fetch.bind(window), packs = { 'index.wasm': 'engine.bin', 'index.pck': 'daten.bin' }, got = {}, all = 12291199;
   window.fetch = async (u, o) => {
-    const s = String(u && u.url || u);
-    if (!/index\.wasm$/.test(s)) return real(u, o);
-    const r = await real(s.replace('index.wasm', 'engine.bin'), o);
+    const s = String(u && u.url || u), k = Object.keys(packs).find(n => s.split('?')[0].endsWith(n));
+    if (!k) return real(u, o);
+    const r = await real(s.replace(k, packs[k]), o);
     if (!r.ok) return r;
-    return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } });
+    const count = new TransformStream({ transform(c, x) { got[k] = (got[k] || 0) + c.byteLength; fill.style.width = Math.min(100, (got['index.wasm'] || 0) + (got['index.pck'] || 0) ? ((got['index.wasm'] || 0) + (got['index.pck'] || 0)) / all * 100 : 0) + '%'; x.enqueue(c); } });
+    return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': k === 'index.wasm' ? 'application/wasm' : 'application/octet-stream' } });
   };
   if (!window.DecompressionStream) fail(W('Bitte aktualisiere dein Gerät. Karmin braucht Safari 16.4 oder neuer.'));
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail(W('Dem Browser fehlt') + ' ' + missing.join(', '));
-  else if (window.DecompressionStream) new Engine(cfg).startGame({
-    onProgress: (c, t) => { if (t > 0) fill.style.width = Math.min(100, c / t * 100) + '%'; }
-  }).then(() => { document.getElementById('load').remove(); document.getElementById('canvas').focus(); }, e => fail(e.message || e));
+  else if (window.DecompressionStream) new Engine(cfg).startGame({ onProgress: () => {} }).then(() => { document.getElementById('load').remove(); document.getElementById('canvas').focus(); }, e => fail(e.message || e));
 }
 </script>
 </body>

@@ -4,7 +4,7 @@
 |---|---|---|
 | Stockfish 11 (Desktop-Engine) | T. Romstad, M. Costalba, J. Kiiski, G. Linscott u. a. | GPL-3.0. Quelltext und Lizenztext: `drittanbieter/stockfish-11` |
 | stockfish.js 10 (Browser-Engine) | N. Fiekas, D. Dugovic, Stockfish-Team | GPL-3.0. Quelltext: https://github.com/niklasf/stockfish.js |
-| Godot Engine | Godot-Mitwirkende | MIT, https://godotengine.org/license |
+| Godot Engine (Web-Fassung eigens und schlanker gebaut) | Godot-Mitwirkende | MIT, https://godotengine.org/license |
 | Aufgaben | Lichess-Datenbank | CC0 |
 | Eröffnungsnamen | lichess-org/chess-openings | CC0 |
 | Figuren „Karmin“ (umgefärbt aus „Celtic“), „Fantasy“ | Maurizio Monge | MIT |
@@ -12,7 +12,7 @@
 | Figuren „Classic“ (cburnett) | Colin M. L. Burnett | GPL-2.0+ |
 | Figuren „Chessnut“ | Alexis Luengas | Apache-2.0 |
 | Figuren „Minimal“ (kiwen-suwi) | neverRare | CC BY 4.0 |
-| Figuren „Modern“, „Holz“, „Eis“, „Smaragd“, „Nacht“, „Rubin“, „Gold“ (umgefärbt) | RhosGFX | CC0 |
+| Figuren „Modern“, „Holz“, „Eis“, „Smaragd“, „Nacht“, „Rubin“, „Gold“, „Kupfer“, „Saphir“, „Rosé“, „Koralle“ (umgefärbt) | RhosGFX | CC0 |
 | Porträts „Notionists“ | Zoish, über DiceBear | CC0 |
 | Trainerstimmen, künstlich erzeugt mit Supertonic 3 (`tools/build_stimmen.py`) | Supertone Inc. | OpenRAIL-M (Modell); das Modell selbst ist nicht Teil der App |
 | Musik (`tools/build_music.py`) | eigens für Karmin erzeugt, keine fremden Aufnahmen | frei |
