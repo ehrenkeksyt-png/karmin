@@ -48,6 +48,79 @@ p{margin:0;max-width:34ch}
 </style>
 </head>
 <body>
+<script>
+// Texte dieser Seite in allen Sprachen: Deutsch ist der Schlüssel, dahinter en, es, fr, it, tr. Die App meldet ihre Sprache über kweb.lang().
+window.KTEXT = {
+  "Dein Browser unterstützt kein Canvas.": ["Your browser does not support canvas.", "Tu navegador no admite canvas.", "Ton navigateur ne prend pas en charge canvas.", "Il tuo browser non supporta canvas.", "Tarayıcın canvas desteklemiyor."],
+  "Ich stelle schon mal die Figuren auf.": ["I’m setting up the pieces.", "Voy colocando las piezas.", "J’installe déjà les pièces.", "Intanto dispongo i pezzi.", "Taşları şimdiden diziyorum."],
+  "Kennst du diese Partie? Paul Morphy hat sie 1858 in der Pariser Oper gespielt.": ["Do you know this game? Paul Morphy played it at the Paris Opera in 1858.", "¿Conoces esta partida? Paul Morphy la jugó en 1858 en la Ópera de París.", "Tu connais cette partie ? Paul Morphy l’a jouée en 1858 à l’Opéra de Paris.", "Conosci questa partita? Paul Morphy la giocò nel 1858 all’Opera di Parigi.", "Bu oyunu biliyor musun? Paul Morphy onu 1858’de Paris Operası’nda oynadı."],
+  "Weiß entwickelt mit jedem Zug eine neue Figur.": ["White develops a new piece with every move.", "Las blancas desarrollan una pieza nueva en cada jugada.", "Les Blancs développent une nouvelle pièce à chaque coup.", "Il Bianco sviluppa un nuovo pezzo a ogni mossa.", "Beyaz her hamlede yeni bir taş geliştiriyor."],
+  "Gleich geht es los!": ["Almost ready!", "¡Ya casi empezamos!", "C’est bientôt parti !", "Si comincia tra poco!", "Birazdan başlıyoruz!"],
+  "Wird geladen …": ["Loading…", "Cargando…", "Chargement…", "Caricamento…", "Yükleniyor…"],
+  "Google wird geladen …": ["Loading Google…", "Cargando Google…", "Chargement de Google…", "Caricamento di Google…", "Google yükleniyor…"],
+  "Google ist gerade nicht erreichbar. Tippe gleich noch einmal darauf.": ["Google can’t be reached right now. Tap it again in a moment.", "Google no está disponible ahora mismo. Vuelve a tocarlo en un momento.", "Google est injoignable pour le moment. Réessaie dans un instant.", "Google al momento non è raggiungibile. Tocca di nuovo tra poco.", "Google’a şu an ulaşılamıyor. Birazdan tekrar dokun."],
+  "Dein Browser hat das Google-Fenster blockiert. Tippe bitte noch einmal.": ["Your browser blocked the Google window. Please tap again.", "Tu navegador bloqueó la ventana de Google. Toca otra vez, por favor.", "Ton navigateur a bloqué la fenêtre Google. Appuie encore une fois.", "Il browser ha bloccato la finestra di Google. Tocca di nuovo.", "Tarayıcın Google penceresini engelledi. Lütfen tekrar dokun."],
+  "Keine Verbindung. Bist du online?": ["No connection. Are you online?", "Sin conexión. ¿Tienes internet?", "Pas de connexion. Es-tu en ligne ?", "Nessuna connessione. Sei online?", "Bağlantı yok. İnternete bağlı mısın?"],
+  "Die Anmeldung mit Google hat nicht geklappt. Nimm sonst deine E-Mail.": ["Signing in with Google didn’t work. You can use your email instead.", "No se pudo iniciar sesión con Google. También puedes usar tu correo.", "La connexion avec Google a échoué. Tu peux aussi utiliser ton e-mail.", "L’accesso con Google non è riuscito. Puoi usare la tua e-mail.", "Google ile giriş olmadı. Bunun yerine e-postanı kullanabilirsin."],
+  "Schließen": ["Close", "Cerrar", "Fermer", "Chiudi", "Kapat"],
+  "Link kopieren": ["Copy link", "Copiar enlace", "Copier le lien", "Copia link", "Bağlantıyı kopyala"],
+  "Teilen": ["Share", "Compartir", "Partager", "Condividi", "Paylaş"],
+  "Der Link ist kopiert. Füge ihn in eine Nachricht ein.": ["The link is copied. Paste it into a message.", "El enlace está copiado. Pégalo en un mensaje.", "Le lien est copié. Colle-le dans un message.", "Il link è copiato. Incollalo in un messaggio.", "Bağlantı kopyalandı. Onu bir mesaja yapıştır."],
+  "Karmin Schach": ["Karmin Chess", "Karmin Ajedrez", "Karmin Échecs", "Karmin Scacchi", "Karmin Satranç"],
+  "Abbrechen": ["Cancel", "Cancelar", "Annuler", "Annulla", "İptal"],
+  "Übernehmen": ["Apply", "Aceptar", "Valider", "Conferma", "Uygula"],
+  "Als Datei sichern": ["Save as file", "Guardar como archivo", "Enregistrer en fichier", "Salva come file", "Dosya olarak kaydet"],
+  "Kopieren": ["Copy", "Copiar", "Copier", "Copia", "Kopyala"],
+  "Sicherung hier einfügen": ["Paste backup here", "Pega aquí la copia", "Colle la sauvegarde ici", "Incolla qui il backup", "Yedeği buraya yapıştır"],
+  "Datei wählen": ["Choose file", "Elegir archivo", "Choisir un fichier", "Scegli file", "Dosya seç"],
+  "Wiederherstellen": ["Restore", "Restaurar", "Restaurer", "Ripristina", "Geri yükle"],
+  "Fortschritt sichern": ["Back up progress", "Guardar el progreso", "Sauvegarder la progression", "Salva i progressi", "İlerlemeyi yedekle"],
+  "Safari kann Daten von Websites löschen, die du länger nicht öffnest. Sichere deinen Stand ab und zu, oder nimm ihn auf ein anderes Gerät mit.": ["Safari may delete data from websites you haven’t opened for a while. Back up your progress now and then, or take it to another device.", "Safari puede borrar los datos de webs que no abres durante un tiempo. Guarda tu progreso de vez en cuando o llévalo a otro dispositivo.", "Safari peut effacer les données des sites que tu n’ouvres pas pendant un moment. Sauvegarde ta progression de temps en temps, ou emporte-la sur un autre appareil.", "Safari può cancellare i dati dei siti che non apri da un po’. Salva i tuoi progressi ogni tanto o portali su un altro dispositivo.", "Safari uzun süre açmadığın sitelerin verilerini silebilir. İlerlemeni ara sıra yedekle veya başka bir cihaza taşı."],
+  "Gesichert.": ["Saved.", "Guardado.", "Sauvegardé.", "Salvato.", "Yedeklendi."],
+  "Datei geladen.": ["File downloaded.", "Archivo descargado.", "Fichier téléchargé.", "File scaricato.", "Dosya indirildi."],
+  "Kopiert.": ["Copied.", "Copiado.", "Copié.", "Copiato.", "Kopyalandı."],
+  "Der Text ist markiert. Kopiere ihn von Hand.": ["The text is selected. Copy it by hand.", "El texto está seleccionado. Cópialo a mano.", "Le texte est sélectionné. Copie-le à la main.", "Il testo è selezionato. Copialo a mano.", "Metin seçildi. Elle kopyala."],
+  "Datei gelesen. Tippe auf „Wiederherstellen“.": ["File read. Tap “Restore”.", "Archivo leído. Toca «Restaurar».", "Fichier lu. Appuie sur « Restaurer ».", "File letto. Tocca “Ripristina”.", "Dosya okundu. “Geri yükle”ye dokun."],
+  "Füge zuerst eine Sicherung ein oder wähle eine Datei.": ["First paste a backup or choose a file.", "Primero pega una copia o elige un archivo.", "Colle d’abord une sauvegarde ou choisis un fichier.", "Prima incolla un backup o scegli un file.", "Önce bir yedek yapıştır veya dosya seç."],
+  "App weiterempfehlen": ["Recommend the app", "Recomendar la app", "Recommander l’appli", "Consiglia l’app", "Uygulamayı öner"],
+  "Schick den Link an Freunde. Sie öffnen ihn einfach im Browser und können sofort spielen.": ["Send the link to friends. They just open it in the browser and can play right away.", "Envía el enlace a tus amigos. Lo abren en el navegador y pueden jugar al momento.", "Envoie le lien à tes amis. Ils l’ouvrent dans le navigateur et jouent tout de suite.", "Manda il link agli amici. Lo aprono nel browser e possono giocare subito.", "Bağlantıyı arkadaşlarına gönder. Tarayıcıda açıp hemen oynayabilirler."],
+  "Lern mit mir Schach:": ["Learn chess with me:", "Aprende ajedrez conmigo:", "Apprends les échecs avec moi :", "Impara gli scacchi con me:", "Benimle satranç öğren:"],
+  "Freund einladen": ["Invite a friend", "Invitar a un amigo", "Inviter un ami", "Invita un amico", "Arkadaş davet et"],
+  "Dein Freund tippt auf den Link und ihr könnt spielen.": ["Your friend taps the link and you can play.", "Tu amigo toca el enlace y ya podéis jugar.", "Ton ami appuie sur le lien et vous pouvez jouer.", "Il tuo amico tocca il link e potete giocare.", "Arkadaşın bağlantıya dokununca oynayabilirsiniz."],
+  "Spiel Schach gegen mich! Code:": ["Play chess against me! Code:", "¡Juega al ajedrez contra mí! Código:", "Joue aux échecs contre moi ! Code :", "Gioca a scacchi contro di me! Codice:", "Bana karşı satranç oyna! Kod:"],
+  "E-Mail": ["Email", "Correo electrónico", "E-mail", "E-mail", "E-posta"],
+  "Passwort, mindestens 6 Zeichen": ["Password, at least 6 characters", "Contraseña, mínimo 6 caracteres", "Mot de passe (min. 6 signes)", "Password, almeno 6 caratteri", "Şifre, en az 6 karakter"],
+  "Passwort": ["Password", "Contraseña", "Mot de passe", "Password", "Şifre"],
+  "Weiter": ["Continue", "Continuar", "Continuer", "Continua", "Devam"],
+  "Passwort zeigen": ["Show password", "Mostrar contraseña", "Afficher le mot de passe", "Mostra password", "Şifreyi göster"],
+  "Passwort verbergen": ["Hide password", "Ocultar contraseña", "Masquer le mot de passe", "Nascondi password", "Şifreyi gizle"],
+  "Passwort vergessen": ["Forgot password", "Olvidé mi contraseña", "Mot de passe oublié", "Password dimenticata", "Şifremi unuttum"],
+  "Weiter mit Google": ["Continue with Google", "Continuar con Google", "Continuer avec Google", "Continua con Google", "Google ile devam et"],
+  "Mit Google anmelden: Karmin im Browser öffnen": ["Sign in with Google: open Karmin in the browser", "Entrar con Google: abrir Karmin en el navegador", "Se connecter avec Google : ouvrir Karmin dans le navigateur", "Accedi con Google: apri Karmin nel browser", "Google ile giriş: Karmin’i tarayıcıda aç"],
+  "Weiter mit E-Mail": ["Continue with email", "Continuar con correo", "Continuer avec un e-mail", "Continua con e-mail", "E-posta ile devam et"],
+  "Anmelden": ["Sign in", "Iniciar sesión", "Se connecter", "Accedi", "Giriş yap"],
+  "Womit möchtest du dich anmelden? Dein Spielstand ist dann auf jedem Gerät da.": ["How would you like to sign in? Your progress will then be on every device.", "¿Cómo quieres entrar? Así tendrás tu progreso en todos tus dispositivos.", "Comment veux-tu te connecter ? Ta progression sera alors sur tous tes appareils.", "Come vuoi accedere? Così i tuoi progressi sono su ogni dispositivo.", "Nasıl giriş yapmak istersin? Böylece ilerlemen her cihazda olur."],
+  "Mit E-Mail anmelden": ["Sign in with email", "Entrar con correo", "Se connecter par e-mail", "Accedi con e-mail", "E-postayla giriş yap"],
+  "Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.": ["New here? Just choose a password and we’ll create your account.", "¿Primera vez aquí? Elige una contraseña y creamos tu cuenta.", "Première visite ? Choisis un mot de passe et nous créons ton compte.", "Prima volta qui? Scegli una password e creiamo il tuo account.", "Yeni misin? Bir şifre seç, hesabını oluşturalım."],
+  "Bitte gib deine E-Mail-Adresse vollständig ein, zum Beispiel name@beispiel.de.": ["Please enter your full email address, for example name@example.com.", "Escribe tu correo completo, por ejemplo nombre@example.com.", "Saisis ton adresse e-mail complète, par exemple nom@example.com.", "Inserisci il tuo indirizzo e-mail completo, per esempio nome@example.com.", "Lütfen e-posta adresini tam yaz, örneğin ad@example.com."],
+  "Das Passwort braucht mindestens 6 Zeichen.": ["The password needs at least 6 characters.", "La contraseña necesita al menos 6 caracteres.", "Le mot de passe doit avoir au moins 6 caractères.", "La password deve avere almeno 6 caratteri.", "Şifre en az 6 karakter olmalı."],
+  "Konto löschen": ["Delete account", "Eliminar cuenta", "Supprimer le compte", "Elimina account", "Hesabı sil"],
+  "Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.": ["Your account and saved progress will be deleted. Everything on this device stays as it is.", "Se eliminarán la cuenta y el progreso guardado. En este dispositivo todo queda igual.", "Le compte et la progression sauvegardée seront supprimés. Sur cet appareil, rien ne change.", "L’account e i progressi salvati verranno eliminati. Su questo dispositivo resta tutto com’è.", "Hesabın ve kayıtlı ilerlemen silinir. Bu cihazda her şey olduğu gibi kalır."],
+  "Mit Google bestätigen und löschen": ["Confirm with Google and delete", "Confirmar con Google y eliminar", "Confirmer avec Google et supprimer", "Conferma con Google ed elimina", "Google ile onayla ve sil"],
+  "Dafür musst du online sein. Versuch es gleich noch einmal.": ["You need to be online for this. Try again in a moment.", "Para esto necesitas conexión. Inténtalo de nuevo en un momento.", "Tu dois être en ligne pour cela. Réessaie dans un instant.", "Per questo devi essere online. Riprova tra poco.", "Bunun için çevrim içi olmalısın. Birazdan tekrar dene."],
+  "Endgültig löschen": ["Delete for good", "Eliminar para siempre", "Supprimer définitivement", "Elimina per sempre", "Kalıcı olarak sil"],
+  "Weiter trainieren": ["Keep training", "Seguir entrenando", "Continuer l’entraînement", "Continua ad allenarti", "Antrenmana devam"],
+  "iOS hat Karmin im Hintergrund angehalten. Dein Fortschritt ist gespeichert.": ["iOS paused Karmin in the background. Your progress is saved.", "iOS detuvo Karmin en segundo plano. Tu progreso está guardado.", "iOS a arrêté Karmin en arrière-plan. Ta progression est enregistrée.", "iOS ha fermato Karmin in background. I tuoi progressi sono salvati.", "iOS, Karmin’i arka planda durdurdu. İlerlemen kaydedildi."],
+  "Neue Version ist da: jetzt laden": ["New version available: load now", "Hay una versión nueva: cargar ahora", "Nouvelle version disponible : charger", "Nuova versione disponibile: carica ora", "Yeni sürüm hazır: şimdi yükle"],
+  "Einen Moment …": ["One moment…", "Un momento…", "Un instant…", "Un momento…", "Bir saniye…"],
+  "Karmin konnte nicht starten:": ["Karmin could not start:", "Karmin no pudo iniciarse:", "Karmin n’a pas pu démarrer :", "Karmin non è riuscito ad avviarsi:", "Karmin başlatılamadı:"],
+  "Bitte aktualisiere dein Gerät. Karmin braucht Safari 16.4 oder neuer.": ["Please update your device. Karmin needs Safari 16.4 or newer.", "Actualiza tu dispositivo. Karmin necesita Safari 16.4 o posterior.", "Mets ton appareil à jour. Karmin a besoin de Safari 16.4 ou plus récent.", "Aggiorna il dispositivo. Karmin richiede Safari 16.4 o successivo.", "Lütfen cihazını güncelle. Karmin için Safari 16.4 veya üstü gerekir."],
+  "Dem Browser fehlt": ["The browser is missing", "Al navegador le falta", "Il manque au navigateur", "Al browser manca", "Tarayıcıda eksik:"]
+};
+window.klang = (() => { let l = ''; try { l = localStorage.getItem('karmin_lang') || ''; } catch (e) {} l = l || (navigator.language || 'en').slice(0, 2).toLowerCase(); return ['de', 'en', 'es', 'fr', 'it', 'tr'].includes(l) ? l : 'en'; })();
+window.W = s => window.klang === 'de' ? s : (window.KTEXT[s] || [])[['en', 'es', 'fr', 'it', 'tr'].indexOf(window.klang)] || s;
+document.documentElement.lang = window.klang;
+</script>
 <canvas id="canvas" tabindex="0">Dein Browser unterstützt kein Canvas.</canvas>
 <div id="load"><div id="logo"><i></i>Karmin</div><div id="bb"></div><div id="talk"><i></i><div><small>Jonas</small><span id="say">Ich stelle schon mal die Figuren auf.</span></div></div><div id="prog"><div id="track"><div id="fill"></div></div><p id="msg">Wird geladen …</p></div></div>
 <script>
@@ -69,7 +142,10 @@ p{margin:0;max-width:34ch}
     u[0].hidden = u[1].hidden = false; put(u[0], a); put(u[1], b);
     window.kdemo++;
   }, 1000);
-  const said = ['Ich stelle schon mal die Figuren auf.', 'Kennst du diese Partie? Paul Morphy hat sie 1858 in der Pariser Oper gespielt.', 'Weiß entwickelt mit jedem Zug eine neue Figur.', 'Gleich geht es los!'];
+  document.getElementById('canvas').textContent = W('Dein Browser unterstützt kein Canvas.');
+  document.getElementById('say').textContent = W('Ich stelle schon mal die Figuren auf.');
+  document.getElementById('msg').textContent = W('Wird geladen …');
+  const said = [W('Ich stelle schon mal die Figuren auf.'), W('Kennst du diese Partie? Paul Morphy hat sie 1858 in der Pariser Oper gespielt.'), W('Weiß entwickelt mit jedem Zug eine neue Figur.'), W('Gleich geht es los!')];
   let i = 0; const s = setInterval(() => { const e = document.getElementById('say'); if (!e || ++i >= said.length) return clearInterval(s); e.textContent = said[i]; }, 5000);
 }
 </script>
@@ -110,7 +186,7 @@ p{margin:0;max-width:34ch}
     const [A, F] = await Promise.all(urls.map(u => import(u)));
     const auth = F.initializeAuth(A.initializeApp({ apiKey: c.apiKey, projectId: c.projectId, authDomain: c.projectId + '.firebaseapp.com' }), { persistence: F.inMemoryPersistence, popupRedirectResolver: F.browserPopupRedirectResolver });
     if (c.emulator) F.connectAuthEmulator(auth, c.emulator, { disableWarnings: true });
-    auth.languageCode = 'de';
+    auth.languageCode = window.klang;
     gsign = async () => {
       const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
       const u = (await F.signInWithPopup(auth, p)).user;
@@ -118,33 +194,33 @@ p{margin:0;max-width:34ch}
     };
     return true;
   })(), new Promise((_, no) => setTimeout(() => no(new Error('Zeit abgelaufen')), 15000))]).catch(e => { console.warn('Google-Anmeldung nicht bereit: ' + e.message); return false; }).finally(() => { gload = null; });
-  const gbtn = (t, how, bad, done) => { const b = $('button', { type: 'button', className: 'google' }); b.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'; const tx = $('span', { textContent: t }), load = () => { b.disabled = true; tx.textContent = 'Google wird geladen …'; gready().then(ok => { b.disabled = false; tx.textContent = t; if (!ok) bad('Google ist gerade nicht erreichbar. Tippe gleich noch einmal darauf.'); }); }; b.append(tx); if (!gsign) load(); b.onclick = async () => { if (!gsign) return load(); try { b.disabled = true; answers.push('k' + JSON.stringify({ how, ...await gsign() })); done(); } catch (e) { b.disabled = false; if (!/popup-closed|cancelled-popup/.test(e.code || '')) bad(/popup-blocked/.test(e.code || '') ? 'Dein Browser hat das Google-Fenster blockiert. Tippe bitte noch einmal.' : /network/.test(e.code || '') ? 'Keine Verbindung. Bist du online?' : 'Die Anmeldung mit Google hat nicht geklappt. Nimm sonst deine E-Mail.'); } }; return b; };
+  const gbtn = (t, how, bad, done) => { const b = $('button', { type: 'button', className: 'google' }); b.innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'; const tx = $('span', { textContent: t }), load = () => { b.disabled = true; tx.textContent = W('Google wird geladen …'); gready().then(ok => { b.disabled = false; tx.textContent = t; if (!ok) bad(W('Google ist gerade nicht erreichbar. Tippe gleich noch einmal darauf.')); }); }; b.append(tx); if (!gsign) load(); b.onclick = async () => { if (!gsign) return load(); try { b.disabled = true; answers.push('k' + JSON.stringify({ how, ...await gsign() })); done(); } catch (e) { b.disabled = false; if (!/popup-closed|cancelled-popup/.test(e.code || '')) bad(/popup-blocked/.test(e.code || '') ? W('Dein Browser hat das Google-Fenster blockiert. Tippe bitte noch einmal.') : /network/.test(e.code || '') ? W('Keine Verbindung. Bist du online?') : W('Die Anmeldung mit Google hat nicht geklappt. Nimm sonst deine E-Mail.')); } }; return b; };
   const send = (title, sub, text, url) => {
-    const info = $('p', { textContent: url }), no = $('button', { type: 'button', textContent: 'Schließen' });
-    const copy = $('button', { type: 'button', textContent: 'Link kopieren' }), go = $('button', { className: 'go', textContent: 'Teilen', hidden: !navigator.share });
+    const info = $('p', { textContent: url }), no = $('button', { type: 'button', textContent: W('Schließen') });
+    const copy = $('button', { type: 'button', textContent: W('Link kopieren') }), go = $('button', { className: 'go', textContent: W('Teilen'), hidden: !navigator.share });
     if (!navigator.share) copy.className = 'go';
     const s = sheet(title, sub, [info, $('div', {}, copy, go), $('div', {}, no)]);
     no.onclick = s.close;
-    copy.onclick = async () => { try { await navigator.clipboard.writeText(url); info.textContent = 'Der Link ist kopiert. Füge ihn in eine Nachricht ein.'; } catch (e) { info.textContent = url; } };
-    s.f.onsubmit = async e => { e.preventDefault(); try { await navigator.share({ title: 'Karmin Schach', text, url }); s.close(); } catch (x) { if (x.name !== 'AbortError') info.textContent = url; } };
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(url); info.textContent = W('Der Link ist kopiert. Füge ihn in eine Nachricht ein.'); } catch (e) { info.textContent = url; } };
+    s.f.onsubmit = async e => { e.preventDefault(); try { await navigator.share({ title: W('Karmin Schach'), text, url }); s.close(); } catch (x) { if (x.name !== 'AbortError') info.textContent = url; } };
   };
   window.kweb = {
-    // Vorlesen mit der deutschen Stimme des Geräts; leerer Text = sofort still
+    // Vorlesen mit einer Stimme des Geräts in der Sprache der App; leerer Text = sofort still
     canSpeak: () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
     speaking: () => speechSynthesis.speaking || speechSynthesis.pending,
     native: () => !!window.KARMIN_NATIVE,
-    lang: l => { document.documentElement.lang = l; },
+    lang: l => { window.klang = document.documentElement.lang = l; try { localStorage.setItem('karmin_lang', l); } catch (e) {} },
     demo: () => window.kdemo || 0,   // Zug, bei dem der Ladebildschirm angekommen ist
-    version: () => '25.12., 03:33',
+    version: () => '25.12., 12:59',
     base: () => new URL('.', document.baseURI).href,
     speak: (t, pitch, female) => {
       const sy = window.speechSynthesis;
       if (!sy) return;
       if (!t) { sy.cancel(); return; }
-      const u = new SpeechSynthesisUtterance(t), de = sy.getVoices().filter(v => /^de/i.test(v.lang));
-      const rx = female ? /anna|petra|helena|katja|hedda|vicki|marlene|female|weiblich/i : /martin|markus|yannick|viktor|conrad|stefan|hans|killian|\bmale|männlich/i;
+      const u = new SpeechSynthesisUtterance(t), de = sy.getVoices().filter(v => v.lang.toLowerCase().startsWith(window.klang));
+      const rx = female ? /anna|petra|helena|katja|hedda|vicki|marlene|female|weiblich|samantha|karen|susan|zira|m[oó]nica|paulina|helena|laura|am[eé]lie|audrey|hortense|julie|alice|federica|elsa|yelda|emel/i : /martin|markus|yannick|viktor|conrad|stefan|hans|killian|\bmale|männlich|daniel|alex|fred|david|george|jorge|juan|diego|pablo|thomas|nicolas|paul|luca|cosimo|tolga|cem/i;
       const own = de.filter(v => rx.test(v.name + v.voiceURI));
-      u.lang = 'de-DE'; u.rate = 1; u.pitch = pitch || 1;
+      u.lang = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', tr: 'tr-TR' }[window.klang]; u.rate = 1; u.pitch = pitch || 1;
       if (!own.length && !female && de.length) u.pitch *= .8;   // keine Männerstimme auf dem Gerät: tiefer sprechen
       const l = own.length ? own : de;
       u.voice = l.find(v => /premium|enhanced|erweitert|siri/i.test(v.name + v.voiceURI)) || l.find(v => v.localService) || l[0] || null;
@@ -158,7 +234,7 @@ p{margin:0;max-width:34ch}
       const i = $(multi ? 'textarea' : 'input', { value, autocapitalize: 'off', autocomplete: 'off', spellcheck: false });
       i.setAttribute('autocorrect', 'off');
       if (!multi && max > 0) i.maxLength = max;
-      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Übernehmen' });
+      const no = $('button', { type: 'button', textContent: W('Abbrechen') }), ok = $('button', { className: 'go', textContent: W('Übernehmen') });
       const s = sheet(title, '', [i, $('div', {}, no, ok)]);
       no.onclick = s.close;
       s.f.onsubmit = e => { e.preventDefault(); answers.push('t' + i.value); s.close(); };
@@ -166,68 +242,68 @@ p{margin:0;max-width:34ch}
     },
     backup: code => {
       const info = $('p', { textContent: '' });
-      const save = $('button', { type: 'button', className: 'go', textContent: 'Als Datei sichern' }), copy = $('button', { type: 'button', textContent: 'Kopieren' });
-      const box = $('textarea', { placeholder: 'Sicherung hier einfügen' }), pick = $('button', { type: 'button', textContent: 'Datei wählen' }), load = $('button', { textContent: 'Wiederherstellen' });
-      const file = $('input', { type: 'file', accept: '.txt,text/plain', hidden: true }), no = $('button', { type: 'button', textContent: 'Schließen' });
-      const s = sheet('Fortschritt sichern', 'Safari kann Daten von Websites löschen, die du länger nicht öffnest. Sichere deinen Stand ab und zu, oder nimm ihn auf ein anderes Gerät mit.', [$('div', {}, save, copy), box, $('div', {}, pick, load), info, file, no]);
+      const save = $('button', { type: 'button', className: 'go', textContent: W('Als Datei sichern') }), copy = $('button', { type: 'button', textContent: W('Kopieren') });
+      const box = $('textarea', { placeholder: W('Sicherung hier einfügen') }), pick = $('button', { type: 'button', textContent: W('Datei wählen') }), load = $('button', { textContent: W('Wiederherstellen') });
+      const file = $('input', { type: 'file', accept: '.txt,text/plain', hidden: true }), no = $('button', { type: 'button', textContent: W('Schließen') });
+      const s = sheet(W('Fortschritt sichern'), W('Safari kann Daten von Websites löschen, die du länger nicht öffnest. Sichere deinen Stand ab und zu, oder nimm ihn auf ein anderes Gerät mit.'), [$('div', {}, save, copy), box, $('div', {}, pick, load), info, file, no]);
       no.onclick = s.close;
       save.onclick = async () => {
         const f = new File([code], 'karmin-sicherung.txt', { type: 'text/plain' });
-        try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); info.textContent = 'Gesichert.'; return; } }
+        try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); info.textContent = W('Gesichert.'); return; } }
         catch (e) { if (e.name === 'AbortError') return; }
-        const a = $('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); info.textContent = 'Datei geladen.';
+        const a = $('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); info.textContent = W('Datei geladen.');
       };
       copy.onclick = async () => {
-        try { await navigator.clipboard.writeText(code); info.textContent = 'Kopiert.'; }
-        catch (e) { box.value = code; box.focus(); box.select(); info.textContent = document.execCommand('copy') ? 'Kopiert.' : 'Der Text ist markiert. Kopiere ihn von Hand.'; }
+        try { await navigator.clipboard.writeText(code); info.textContent = W('Kopiert.'); }
+        catch (e) { box.value = code; box.focus(); box.select(); info.textContent = document.execCommand('copy') ? W('Kopiert.') : W('Der Text ist markiert. Kopiere ihn von Hand.'); }
       };
       pick.onclick = () => file.click();
-      file.onchange = async () => { if (file.files[0]) { box.value = await file.files[0].text(); info.textContent = 'Datei gelesen. Tippe auf „Wiederherstellen“.'; } };
-      s.f.onsubmit = e => { e.preventDefault(); if (!box.value.trim()) { info.textContent = 'Füge zuerst eine Sicherung ein oder wähle eine Datei.'; return; } answers.push('b' + box.value.trim()); s.close(); };
+      file.onchange = async () => { if (file.files[0]) { box.value = await file.files[0].text(); info.textContent = W('Datei gelesen. Tippe auf „Wiederherstellen“.'); } };
+      s.f.onsubmit = e => { e.preventDefault(); if (!box.value.trim()) { info.textContent = W('Füge zuerst eine Sicherung ein oder wähle eine Datei.'); return; } answers.push('b' + box.value.trim()); s.close(); };
     },
     // Ein Formular für alles: gibt es das Konto noch nicht, legt Karmin es an. Echte Felder, damit Schlüsselbund und Passwortmanager funktionieren.
     // Weiterempfehlen: Teilen-Menü des Handys, sonst Link kopieren
-    share: () => send('App weiterempfehlen', 'Schick den Link an Freunde. Sie öffnen ihn einfach im Browser und können sofort spielen.', 'Lern mit mir Schach:', new URL('.', document.baseURI).href),
-    invite: (url, code) => send('Freund einladen', 'Dein Freund tippt auf den Link und ihr könnt spielen.', 'Spiel Schach gegen mich! Code: ' + code, url),
+    share: () => send(W('App weiterempfehlen'), W('Schick den Link an Freunde. Sie öffnen ihn einfach im Browser und können sofort spielen.'), W('Lern mit mir Schach:'), new URL('.', document.baseURI).href),
+    invite: (url, code) => send(W('Freund einladen'), W('Dein Freund tippt auf den Link und ihr könnt spielen.'), W('Spiel Schach gegen mich! Code:') + ' ' + code, url),
     // Code einer Einladung aus der Adresse, genau einmal
     invited: () => { const u = new URL(location.href), c = u.searchParams.get('partie') || ''; if (c) { u.searchParams.delete('partie'); history.replaceState(null, '', u.href); } return c.slice(0, 20); },
     google: json => { if (window.KARMIN_NATIVE || !top_) return; gcfg = JSON.parse(json); gready(); },
     login: (mail, msg, direct) => {
-      const m = $('input', { type: 'email', placeholder: 'E-Mail', autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '' });
-      const p = $('input', { type: 'password', placeholder: 'Passwort, mindestens 6 Zeichen', autocomplete: 'current-password', required: true });
-      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Weiter' });
-      const eye = $('button', { type: 'button', textContent: 'Passwort zeigen' }), fg = $('button', { type: 'button', textContent: 'Passwort vergessen' });
+      const m = $('input', { type: 'email', placeholder: W('E-Mail'), autocomplete: 'username', autocapitalize: 'off', spellcheck: false, required: true, value: mail || '' });
+      const p = $('input', { type: 'password', placeholder: W('Passwort, mindestens 6 Zeichen'), autocomplete: 'current-password', required: true });
+      const no = $('button', { type: 'button', textContent: W('Abbrechen') }), ok = $('button', { className: 'go', textContent: W('Weiter') });
+      const eye = $('button', { type: 'button', textContent: W('Passwort zeigen') }), fg = $('button', { type: 'button', textContent: W('Passwort vergessen') });
       const er = $('p', { className: 'err', textContent: msg || '', hidden: !msg });
       const bad = t => { er.textContent = t; er.hidden = false; };
       // Google steht in jedem Formular. Eingebettet in eine andere Seite geht es nicht, dann hilft der Browser.
-      const gopt = (b, done) => gcfg ? [gbtn('Weiter mit Google', 'google', b, done)] : window.KARMIN_NATIVE ? [] : [$('a', { href: 'https://ehrenkeksyt-png.github.io/karmin/', target: '_blank', rel: 'noopener', textContent: 'Mit Google anmelden: Karmin im Browser öffnen' })];
+      const gopt = (b, done) => gcfg ? [gbtn(W('Weiter mit Google'), 'google', b, done)] : window.KARMIN_NATIVE ? [] : [$('a', { href: 'https://ehrenkeksyt-png.github.io/karmin/', target: '_blank', rel: 'noopener', textContent: W('Mit Google anmelden: Karmin im Browser öffnen') })];
       if (gcfg && !mail && !msg && !direct) {   // Auswahl: womit anmelden?
-        const em = $('button', { type: 'button', className: 'mail', textContent: 'Weiter mit E-Mail' });
-        const w = sheet('Anmelden', 'Womit möchtest du dich anmelden? Dein Spielstand ist dann auf jedem Gerät da.', [er, gbtn('Weiter mit Google', 'google', bad, () => w.close()), em, $('div', {}, no)]);
+        const em = $('button', { type: 'button', className: 'mail', textContent: W('Weiter mit E-Mail') });
+        const w = sheet(W('Anmelden'), W('Womit möchtest du dich anmelden? Dein Spielstand ist dann auf jedem Gerät da.'), [er, gbtn(W('Weiter mit Google'), 'google', bad, () => w.close()), em, $('div', {}, no)]);
         no.onclick = w.close;
         em.onclick = () => { w.close(); window.kweb.login('', '', true); };
         return;
       }
-      const s = sheet(gcfg ? 'Mit E-Mail anmelden' : 'Anmelden', 'Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.', [er, ...gopt(bad, () => s.close()), m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
+      const s = sheet(gcfg ? W('Mit E-Mail anmelden') : W('Anmelden'), W('Neu hier? Denk dir einfach ein Passwort aus, dann legen wir dein Konto an.'), [er, ...gopt(bad, () => s.close()), m, p, $('div', {}, no, ok), $('div', {}, eye, fg)]);
       const send = how => { answers.push('k' + JSON.stringify({ how, mail: m.value.trim(), pw: how === 'reset' ? '' : p.value })); p.value = ''; s.close(); };
       s.f.noValidate = true;
       no.onclick = s.close;
-      eye.onclick = () => { const z = p.type === 'password'; p.type = z ? 'text' : 'password'; eye.textContent = z ? 'Passwort verbergen' : 'Passwort zeigen'; };
-      const mailOk = () => /^\S+@\S+\.\S+$/.test(m.value.trim()) || (bad('Bitte gib deine E-Mail-Adresse vollständig ein, zum Beispiel name@beispiel.de.'), m.focus(), false);
+      eye.onclick = () => { const z = p.type === 'password'; p.type = z ? 'text' : 'password'; eye.textContent = z ? W('Passwort verbergen') : W('Passwort zeigen'); };
+      const mailOk = () => /^\S+@\S+\.\S+$/.test(m.value.trim()) || (bad(W('Bitte gib deine E-Mail-Adresse vollständig ein, zum Beispiel name@beispiel.de.')), m.focus(), false);
       fg.onclick = () => { if (mailOk()) send('reset'); };
-      s.f.onsubmit = e => { e.preventDefault(); if (!mailOk()) return; if (p.value.length < 6) { bad('Das Passwort braucht mindestens 6 Zeichen.'); p.focus(); return; } send('auto'); };
+      s.f.onsubmit = e => { e.preventDefault(); if (!mailOk()) return; if (p.value.length < 6) { bad(W('Das Passwort braucht mindestens 6 Zeichen.')); p.focus(); return; } send('auto'); };
       (mail ? p : m).focus();
     },
     leave: (mail, google) => {
       if (google) {
-        const er = $('p', { className: 'err', hidden: true }), no = $('button', { type: 'button', textContent: 'Abbrechen' });
-        const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [er, ...(gcfg ? [gbtn('Mit Google bestätigen und löschen', 'gdel', t => { er.textContent = t; er.hidden = false; }, () => s.close())] : [$('p', { textContent: 'Dafür musst du online sein. Versuch es gleich noch einmal.' })]), $('div', {}, no)]);
+        const er = $('p', { className: 'err', hidden: true }), no = $('button', { type: 'button', textContent: W('Abbrechen') });
+        const s = sheet(W('Konto löschen'), W('Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.'), [er, ...(gcfg ? [gbtn(W('Mit Google bestätigen und löschen'), 'gdel', t => { er.textContent = t; er.hidden = false; }, () => s.close())] : [$('p', { textContent: W('Dafür musst du online sein. Versuch es gleich noch einmal.') })]), $('div', {}, no)]);
         no.onclick = s.close;
         return;
       }
-      const m = $('input', { type: 'email', autocomplete: 'username', value: mail, readOnly: true }), p = $('input', { type: 'password', placeholder: 'Passwort', autocomplete: 'current-password', required: true });
-      const no = $('button', { type: 'button', textContent: 'Abbrechen' }), ok = $('button', { className: 'go', textContent: 'Endgültig löschen' });
-      const s = sheet('Konto löschen', 'Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.', [m, p, $('div', {}, no, ok)]);
+      const m = $('input', { type: 'email', autocomplete: 'username', value: mail, readOnly: true }), p = $('input', { type: 'password', placeholder: W('Passwort'), autocomplete: 'current-password', required: true });
+      const no = $('button', { type: 'button', textContent: W('Abbrechen') }), ok = $('button', { className: 'go', textContent: W('Endgültig löschen') });
+      const s = sheet(W('Konto löschen'), W('Konto und gesicherter Spielstand werden gelöscht. Auf diesem Gerät bleibt alles, wie es ist.'), [m, p, $('div', {}, no, ok)]);
       no.onclick = s.close;
       s.f.onsubmit = e => { e.preventDefault(); answers.push('k' + JSON.stringify({ how: 'del', mail, pw: p.value })); p.value = ''; s.close(); };
       p.focus();
@@ -249,8 +325,8 @@ p{margin:0;max-width:34ch}
   }
   // Nimmt iOS der Seite im Hintergrund den Grafikspeicher weg, hilft nur ein Neustart. Der Lernstand ist gespeichert.
   document.getElementById('canvas').addEventListener('webglcontextlost', () => {
-    const b = $('button', { textContent: 'Weiter trainieren' }); b.onclick = () => location.reload();
-    document.body.append($('div', { id: 'again' }, $('p', { textContent: 'iOS hat Karmin im Hintergrund angehalten. Dein Fortschritt ist gespeichert.' }), b));
+    const b = $('button', { textContent: W('Weiter trainieren') }); b.onclick = () => location.reload();
+    document.body.append($('div', { id: 'again' }, $('p', { textContent: W('iOS hat Karmin im Hintergrund angehalten. Dein Fortschritt ist gespeichert.') }), b));
   });
   // iOS erlaubt das Vorlesen erst, nachdem es einmal direkt durch ein Tippen angestoßen wurde.
   if ('speechSynthesis' in window) document.addEventListener('touchend', () => { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }, { once: true, capture: true });
@@ -265,7 +341,7 @@ p{margin:0;max-width:34ch}
     const offer = w => {
       if (!sw.controller || document.getElementById('neu')) return;
       if (!used) return take(w);   // noch nichts angetippt: gleich übernehmen
-      const b = $('button', { id: 'neu', textContent: 'Neue Version ist da: jetzt laden' }); b.onclick = () => { b.textContent = 'Einen Moment …'; take(w); };
+      const b = $('button', { id: 'neu', textContent: W('Neue Version ist da: jetzt laden') }); b.onclick = () => { b.textContent = W('Einen Moment …'); take(w); };
       document.body.append(b);
     };
     sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
@@ -281,8 +357,8 @@ p{margin:0;max-width:34ch}
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":19137528,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
-  const fail = t => { msg.textContent = 'Karmin konnte nicht starten: ' + t; };
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":20344568,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const fail = t => { msg.textContent = W('Karmin konnte nicht starten:') + ' ' + t; };
   // Die Spiel-Engine liegt gzip-komprimiert bei (Dateigrößen-Grenze) und wird hier entpackt.
   const real = window.fetch.bind(window), total = cfg.fileSizes;
   window.fetch = async (u, o) => {
@@ -292,9 +368,9 @@ p{margin:0;max-width:34ch}
     if (!r.ok) return r;
     return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } });
   };
-  if (!window.DecompressionStream) fail('Bitte aktualisiere dein Gerät. Karmin braucht Safari 16.4 oder neuer.');
+  if (!window.DecompressionStream) fail(W('Bitte aktualisiere dein Gerät. Karmin braucht Safari 16.4 oder neuer.'));
   const missing = Engine.getMissingFeatures({ threads: false });
-  if (missing.length) fail('Dem Browser fehlt ' + missing.join(', '));
+  if (missing.length) fail(W('Dem Browser fehlt') + ' ' + missing.join(', '));
   else if (window.DecompressionStream) new Engine(cfg).startGame({
     onProgress: (c, t) => { if (t > 0) fill.style.width = Math.min(100, c / t * 100) + '%'; }
   }).then(() => { document.getElementById('load').remove(); document.getElementById('canvas').focus(); }, e => fail(e.message || e));
