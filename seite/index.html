@@ -10,6 +10,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Karmin">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="Schach lernen mit Trainern, die dir jeden Zug erklären. Kostenlos im Browser spielen, ohne Anmeldung.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Karmin Schach">
+<meta property="og:description" content="Schach lernen mit Trainern, die dir jeden Zug erklären. Kostenlos im Browser, ohne Anmeldung.">
+<meta property="og:image" content="https://ehrenkeksyt-png.github.io/karmin/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ehrenkeksyt-png.github.io/karmin/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#161413">
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -218,7 +227,7 @@ document.documentElement.lang = window.klang;
     kauf: (was, id) => window.webkit?.messageHandlers?.kauf?.postMessage({ was, id }),
     lang: l => { window.klang = document.documentElement.lang = l; try { localStorage.setItem('karmin_lang', l); } catch (e) {} },
     demo: () => window.kdemo || 0,   // Zug, bei dem der Ladebildschirm angekommen ist
-    version: () => '25.12., 14:09',
+    version: () => '25.12., 14:32',
     base: () => new URL('.', document.baseURI).href,
     speak: (t, pitch, female) => {
       const sy = window.speechSynthesis;
@@ -375,10 +384,10 @@ document.documentElement.lang = window.klang;
 <script src="index.js"></script>
 <script>
 {
-  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9361300,"index.wasm":24414813},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9600980,"index.wasm":24414813},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, fill = document.getElementById('fill'), msg = document.getElementById('msg');
   const fail = t => { msg.textContent = W('Karmin konnte nicht starten:') + ' ' + t; };
   // Spiel-Engine und Spieldaten liegen gzip-komprimiert bei und werden hier entpackt. Der Balken zählt die geladenen, nicht die entpackten Bytes.
-  const real = window.fetch.bind(window), packs = { 'index.wasm': 'engine.bin', 'index.pck': 'daten.bin' }, got = {}, all = 12291199;
+  const real = window.fetch.bind(window), packs = { 'index.wasm': 'engine.bin', 'index.pck': 'daten.bin' }, got = {}, all = 12504289;
   window.fetch = async (u, o) => {
     const s = String(u && u.url || u), k = Object.keys(packs).find(n => s.split('?')[0].endsWith(n));
     if (!k) return real(u, o);
